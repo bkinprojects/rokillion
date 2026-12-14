@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ROKILLION — Rarity Trivia Rocket Launch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-space:#05040d;
+  --bg-panel:rgba(13,17,32,.86);
+  --bg-card:rgba(20,27,49,.92);
+  --border:rgba(255,255,255,.13);
+  --text:#f4f7ff;
+  --muted:#9aa8c7;
+  --accent:#ff5a36;
+  --accent2:#ffb938;
+  --t0:#c9b08a;
+  --t1:#ef7f45;
+  --t2:#5ec8e8;
+  --t3:#ffb938;
+  --t4:#ff4fb0;
+  --ok:#38d996;
+  --danger:#ff4757;
+  --font-display:'Bungee',cursive;
+  --font-ui:'Outfit',system-ui,sans-serif;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-space);color:var(--text);font-family:var(--font-ui);user-select:none}
+button,input,textarea,select{font-family:var(--font-ui);color:var(--text)}
+button{cursor:pointer;border:none;background:none}
+
+/* WORLD & ATMOSPHERIC ASCENT */
+#world{position:fixed;inset:0;overflow:hidden;z-index:0}
+#sky{
+  position:absolute;left:0;right:0;bottom:0;height:6200px;
+  background:linear-gradient(to top,
+    #d9824e 0%,
+    #7f5878 3.5%,
+    #2f4c79 8%,
+    #1b355e 16%,
+    #122344 28%,
+    #0b1530 45%,
+    #080d22 65%,
+    #060716 82%,
+    #11051f 93%,
+    #04020a 100%
+  );
+  transition:transform 1.15s cubic-bezier(.22,1,.36,1);
+  will-change:transform;
+}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:
+  radial-gradient(2px 2px at 12% 18%,#fff,transparent),
+  radial-gradient(1.5px 1.5px at 27% 11%,#cfe7ff,transparent),
+  radial-gradient(2px 2px at 44% 7%,#ffd7f0,transparent),
+  radial-gradient(1.5px 1.5px at 63% 14%,#fff,transparent),
+  radial-gradient(2.5px 2.5px at 81% 9%,#ffe8a3,transparent),
+  radial-gradient(1.5px 1.5px at 91% 22%,#fff,transparent),
+  radial-gradient(2px 2px at 18% 34%,#b9e8ff,transparent),
+  radial-gradient(1.5px 1.5px at 52% 29%,#fff,transparent),
+  radial-gradient(2px 2px at 74% 38%,#ff9ed6,transparent),
+  radial-gradient(1.5px 1.5px at 36% 46%,#fff,transparent),
+  radial-gradient(2px 2px at 87% 51%,#cfe7ff,transparent),
+  radial-gradient(1.5px 1.5px at 8% 58%,#fff,transparent);
+  background-size:100% 900px;
+  mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 94%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 94%);
+}
+.nebula{
+  position:absolute;top:0;left:0;right:0;height:1400px;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 40% at 25% 25%,rgba(255,79,176,.22),transparent 70%),
+    radial-gradient(ellipse 55% 35% at 78% 40%,rgba(94,200,232,.18),transparent 70%),
+    radial-gradient(ellipse 70% 30% at 50% 10%,rgba(255,185,56,.14),transparent 70%);
+}
+.alt-line{
+  position:absolute;left:0;right:0;height:1px;border-top:1px dashed rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;pointer-events:none;
+}
+.alt-line span{
+  font-family:var(--font-display);font-size:11px;letter-spacing:.06em;
+  background:rgba(5,4,13,.55);padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.15);
+  transform:translateY(-50%);
+}
+/* LAUNCHPAD */
+.launchpad{
+  position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:auto;
+}
+.ground{
+  position:absolute;left:0;right:0;bottom:0;height:78px;
+  background:linear-gradient(to bottom,#2b3347 0%,#1a2030 40%,#111521 100%);
+  border-top:4px solid #485470;
+}
+.pad-deck{
+  position:absolute;left:50%;bottom:74px;transform:translateX(-50%);
+  width:210px;height:22px;background:repeating-linear-gradient(135deg,#f59e0b 0 12px,#1e2433 12px 24px);
+  border:2px solid #0b0e18;border-radius:6px 6px 0 0;box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+.gantry{
+  position:absolute;left:calc(50% - 115px);bottom:78px;width:36px;height:155px;
+  border:3px solid #64748b;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(148,163,184,.35) 10px 13px);
+}
+.gantry::after{
+  content:'';position:absolute;top:24px;left:33px;width:44px;height:8px;background:#64748b;border-radius:0 4px 4px 0;
+}
+#tower{
+  position:absolute;left:max(12px,calc(50% - 260px));bottom:78px;width:74px;height:122px;
+  background:linear-gradient(180deg,#3a4663,#232b40);border:2px solid #637396;border-radius:8px 8px 0 0;
+  display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:6px;
+}
+#towerClock{
+  width:52px;height:52px;border-radius:50%;background:#0f172a;border:3px solid #ffb938;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);
+  font-size:11px;color:#ffb938;cursor:pointer;box-shadow:0 0 12px rgba(255,185,56,.35);
+  transition:transform .12s;
+}
+#towerClock:active{transform:scale(.9)}
+.tower-win{width:54px;height:14px;background:#5ec8e8;opacity:.75;border-radius:3px;box-shadow:0 0 10px rgba(94,200,232,.5)}
+#flagpole{
+  position:absolute;right:max(18px,calc(50% - 250px));bottom:78px;width:48px;height:112px;
+  cursor:pointer;display:flex;align-items:flex-start;justify-content:flex-start;
+}
+#flagpole .pole{width:5px;height:112px;background:#cbd5e1;border-radius:3px}
+#flagpole .flag{
+  width:40px;height:24px;margin-top:6px;background:linear-gradient(135deg,#ff4fb0,#ff5a36);
+  clip-path:polygon(0 0,100% 18%,82% 50%,100% 82%,0 100%);
+  transform-origin:left center;animation:flagWave 2.4s ease-in-out infinite;
+}
+@keyframes flagWave{0%,100%{transform:skewY(0deg)}50%{transform:skewY(5deg) scaleX(.94)}}
+
+/* ROCKET & ANIMATED FIRE SPRITE */
+#rocketWrap{
+  position:absolute;left:50%;bottom:94px;transform:translateX(-50%);
+  width:116px;height:190px;pointer-events:none;z-index:2;
+  transition:bottom 1.15s cubic-bezier(.22,1,.36,1);
+}
+#rocket{width:116px;height:176px;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+#rocketWrap.launching #rocket{animation:rocketShake .12s infinite}
+@keyframes rocketShake{
+  0%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}
+  50%{transform:translate(1.5px,-1px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(1px,1px)}
+}
+#flame{
+  position:absolute;left:50%;top:150px;transform:translateX(-50%) scale(0);
+  width:68px;height:110px;transform-origin:top center;
+  transition:transform .28s ease-out;opacity:.96;
+}
+#rocketWrap.idle #flame{transform:translateX(-50%) scale(.38,.32);animation:thrustIdle .28s infinite alternate}
+#rocketWrap.thrust-0 #flame{transform:translateX(-50%) scale(.75,.8);animation:thrust .11s infinite alternate}
+#rocketWrap.thrust-1 #flame{transform:translateX(-50%) scale(.92,1.05);animation:thrust .09s infinite alternate}
+#rocketWrap.thrust-2 #flame{transform:translateX(-50%) scale(1.08,1.3);animation:thrust .08s infinite alternate}
+#rocketWrap.thrust-3 #flame{transform:translateX(-50%) scale(1.22,1.55);animation:thrust .07s infinite alternate}
+#rocketWrap.thrust-4 #flame{transform:translateX(-50%) scale(1.4,1.9);animation:thrust .06s infinite alternate}
+@keyframes thrustIdle{from{transform:translateX(-50%) scale(.34,.28)}to{transform:translateX(-50%) scale(.42,.38)}}
+@keyframes thrust{
+  0%{filter:brightness(1) drop-shadow(0 0 12px #ff5a36)}
+  100%{filter:brightness(1.25) drop-shadow(0 0 24px #ffb938)}
+}
+
+#fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+/* LIVE FX OVERLAY */
+#broadcastBar{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;
+  background:linear-gradient(90deg,#ff4fb0,#ffb938);color:#090914;font-weight:800;
+  padding:8px 18px;border-radius:999px;font-size:14px;box-shadow:0 8px 28px rgba(255,79,176,.45);
+  display:none;max-width:92vw;text-align:center;
+}
+body.fx-shake{animation:screenShake .18s infinite}
+@keyframes screenShake{0%,100%{transform:translate(0,0)}33%{transform:translate(-4px,2px)}66%{transform:translate(4px,-2px)}}
+
+/* UI LAYER */
+#ui{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;pointer-events:none}
+#ui > *{pointer-events:auto}
+
+/* TOP BAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  background:var(--bg-panel);border:1px solid var(--border);padding:7px 14px;border-radius:999px;
+  backdrop-filter:blur(10px);
+}
+.brand h1{font-family:var(--font-display);font-size:18px;letter-spacing:.05em;background:linear-gradient(90deg,#fff,#ffb938,#ff4fb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;
+  padding:8px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;
+  backdrop-filter:blur(10px);transition:transform .12s,border-color .15s;
+}
+.icon-btn:hover{border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.96)}
+
+/* SCREENS */
+.screen{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px 16px 20px;overflow-y:auto}
+.screen.active{display:flex}
+
+/* HOME SCREEN */
+#scrHome{justify-content:flex-start;padding-top:14px}
+.hero-card{
+  width:100%;max-width:490px;background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:24px;padding:18px;backdrop-filter:blur(14px);
+  box-shadow:0 20px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:14px;
+}
+.pilot-strip{
+  display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);
+  border:1px solid var(--border);border-radius:16px;padding:10px 12px;
+}
+.pilot-avatar-box{
+  width:62px;height:62px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#27365e,#0f1529);
+  border:2px solid rgba(255,185,56,.5);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;
+}
+.pilot-meta{flex:1;min-width:0}
+.pilot-meta .tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);font-weight:700}
+.pilot-meta .pname{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-customize{
+  background:linear-gradient(135deg,#ff4fb0,#8b5cf6);color:#fff;font-weight:800;font-size:12px;
+  padding:9px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 6px 16px rgba(255,79,176,.3);
+}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-btn{
+  text-align:left;padding:14px;border-radius:16px;border:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  display:flex;flex-direction:column;gap:4px;transition:transform .14s,border-color .15s,box-shadow .15s;
+}
+.mode-btn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35)}
+.mode-btn.primary{
+  grid-column:1 / -1;background:linear-gradient(135deg,#ff5a36,#ff8c24);border-color:rgba(255,255,255,.3);
+  box-shadow:0 10px 26px rgba(255,90,54,.35);
+}
+.mode-btn.hot{
+  grid-column:1 / -1;background:linear-gradient(135deg,#d92678,#7c3aed);border-color:rgba(255,255,255,.28);
+  box-shadow:0 10px 24px rgba(217,38,120,.32);
+}
+.mode-btn .mtitle{font-family:var(--font-display);font-size:16px;letter-spacing:.03em;color:#fff}
+.mode-btn .msub{font-size:12px;color:rgba(255,255,255,.82);font-weight:500}
+.tier-legend{
+  display:flex;justify-content:space-between;gap:4px;padding-top:4px;
+}
+.tier-pill{
+  flex:1;text-align:center;font-size:10px;font-weight:800;padding:5px 2px;border-radius:8px;
+  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);
+}
+.setup-warn{
+  background:rgba(255,185,56,.14);border:1px solid rgba(255,185,56,.45);border-radius:12px;
+  padding:10px 12px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+
+/* GAMEPLAY HUD */
+#scrPlay{justify-content:space-between;padding-top:4px;pointer-events:none}
+#scrPlay > *{pointer-events:auto}
+.hud-top{
+  width:100%;max-width:540px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+  background:var(--bg-panel);border:1px solid var(--border);border-radius:18px;padding:10px 14px;
+  backdrop-filter:blur(12px);
+}
+.hud-stat{display:flex;flex-direction:column}
+.hud-stat.right{align-items:flex-end}
+.hud-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.hud-val{font-family:var(--font-display);font-size:18px;color:#fff}
+.timer-ring{
+  width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:20px;background:#0c1224;border:3px solid var(--t2);
+  box-shadow:0 0 18px rgba(94,200,232,.3);transition:border-color .2s,color .2s;
+}
+.timer-ring.urgent{border-color:var(--danger);color:var(--danger);animation:pulseUrgent .5s infinite alternate}
+@keyframes pulseUrgent{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+.callout{
+  position:fixed;top:116px;left:50%;transform:translateX(-50%) scale(.8);
+  opacity:0;pointer-events:none;z-index:25;text-align:center;
+  padding:10px 22px;border-radius:16px;background:rgba(8,11,24,.92);border:2px solid var(--t4);
+  box-shadow:0 12px 36px rgba(0,0,0,.6);transition:all .24s cubic-bezier(.2,1.2,.4,1);
+}
+.callout.show{opacity:1;transform:translateX(-50%) scale(1)}
+.callout .ctier{font-family:var(--font-display);font-size:17px}
+.callout .csub{font-size:13px;font-weight:700;color:#fff;margin-top:2px}
+
+.prompt-dock{
+  width:100%;max-width:540px;background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:22px;padding:16px;backdrop-filter:blur(14px);
+  box-shadow:0 18px 46px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;
+}
+.prompt-cat{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--t2)}
+.prompt-q{font-size:21px;font-weight:800;line-height:1.22}
+.fuzzy-bar{
+  display:none;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(255,185,56,.16);border:1px solid var(--t3);border-radius:12px;padding:8px 12px;font-size:13px;
+}
+.fuzzy-bar.show{display:flex}
+.ans-row{display:flex;gap:8px}
+.ans-input{
+  flex:1;background:#0b1020;border:2px solid rgba(255,255,255,.18);border-radius:14px;
+  padding:13px 15px;font-size:17px;font-weight:600;outline:none;transition:border-color .15s;
+}
+.ans-input:focus{border-color:var(--t2)}
+.ans-input.shake{animation:inputShake .32s}
+@keyframes inputShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.btn-launch{
+  background:linear-gradient(135deg,#ff5a36,#ffb938);color:#090914;font-family:var(--font-display);
+  font-size:14px;padding:0 18px;border-radius:14px;white-space:nowrap;
+}
+.btn-skip{font-size:12px;color:var(--muted);font-weight:700;align-self:flex-end;padding:2px 6px}
+.btn-skip:hover{color:#fff}
+.msg-line{font-size:13px;font-weight:700;min-height:18px;color:var(--danger)}
+
+/* RESULTS SCREEN */
+.res-card{
+  width:100%;max-width:560px;max-height:84vh;overflow-y:auto;background:var(--bg-card);
+  border:1px solid var(--border);border-radius:24px;padding:20px;backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;gap:14px;box-shadow:0 22px 54px rgba(0,0,0,.6);
+}
+.res-head{text-align:center}
+.res-score{font-family:var(--font-display);font-size:40px;background:linear-gradient(90deg,#ffb938,#ff4fb0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.res-alt{font-family:var(--font-display);font-size:15px;color:var(--t2)}
+.post-box{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.bd-item{
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.bd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.bd-samples{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.bd-chip{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+
+/* HOT ROCKET MULTIPLAYER */
+.party-card{
+  width:100%;max-width:600px;max-height:85vh;overflow-y:auto;background:var(--bg-card);
+  border:1px solid var(--border);border-radius:24px;padding:18px;backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;gap:14px;box-shadow:0 22px 54px rgba(0,0,0,.6);
+}
+.room-code-badge{
+  font-family:var(--font-display);font-size:26px;letter-spacing:.18em;color:var(--t3);
+  background:#090d1a;border:2px dashed var(--t3);padding:8px 18px;border-radius:14px;cursor:pointer;
+}
+.arena-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pilot-pad{
+  position:relative;background:rgba(255,255,255,.05);border:2px solid var(--border);
+  border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.pilot-pad.holding{
+  border-color:#ff5a36;background:rgba(255,90,54,.16);
+  box-shadow:0 0 26px rgba(255,90,54,.45);transform:scale(1.03);
+}
+.pilot-pad.dead{opacity:.4;filter:grayscale(1)}
+.hot-badge{
+  position:absolute;top:-11px;right:8px;background:linear-gradient(135deg,#ff3d00,#ffb938);
+  color:#090914;font-family:var(--font-display);font-size:10px;padding:3px 8px;border-radius:999px;
+  animation:pulseUrgent .35s infinite alternate;
+}
+.typing-bubble{
+  min-height:20px;font-size:12px;font-weight:700;color:var(--t2);background:rgba(0,0,0,.45);
+  padding:2px 9px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.used-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:66px;overflow-y:auto}
+.used-chips span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.09)}
+
+/* MODALS */
+.modal-bg{
+  position:fixed;inset:0;z-index:50;background:rgba(3,5,12,.76);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:#11172b;
+  border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:18px;
+  display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 64px rgba(0,0,0,.7);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h2{font-family:var(--font-display);font-size:18px;letter-spacing:.04em}
+.close-x{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.09);font-size:18px;font-weight:800}
+
+/* AVATAR PICKER (BLOOKET / QUIZIZZ STYLE) */
+.av-preview-wrap{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:radial-gradient(circle at 50% 45%,#223159,#0c1224);border:2px solid rgba(255,255,255,.14);
+  border-radius:18px;padding:12px 18px;
+}
+.av-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.av-tab{
+  padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;
+  background:rgba(255,255,255,.07);color:var(--muted);
+}
+.av-tab.active{background:linear-gradient(135deg,#ff4fb0,#8b5cf6);color:#fff}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;max-height:240px;overflow-y:auto}
+.av-opt{
+  background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:12px;
+  padding:9px 6px;font-size:12px;font-weight:700;text-align:center;transition:all .12s;
+}
+.av-opt:hover{background:rgba(255,255,255,.11)}
+.av-opt.sel{border-color:var(--t3);background:rgba(255,185,56,.16);color:#fff}
+.swatch-row{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.swatch.sel{border-color:#fff;transform:scale(1.12)}
+
+/* TABLES / LISTS */
+.row-item{
+  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;
+}
+.btn-sm{
+  background:rgba(255,255,255,.12);padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;
+}
+.btn-sm.pri{background:linear-gradient(135deg,#ff5a36,#ffb938);color:#090914}
+.btn-sm.ok{background:var(--ok);color:#061a12}
+.btn-sm.bad{background:var(--danger);color:#fff}
+.field{
+  width:100%;background:#0a0f1f;border:1px solid rgba(255,255,255,.18);border-radius:12px;
+  padding:10px 12px;font-size:14px;outline:none;
+}
+.field:focus{border-color:var(--t2)}
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);z-index:95;
+  background:#141d36;border:1px solid var(--t2);color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:13px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.55);transition:transform .25s;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="broadcastBar"></div>
+<canvas id="fxCanvas"></canvas>
+
+<!-- ATMOSPHERIC ASCENT WORLD -->
+<div id="world">
+  <div id="sky">
+    <div class="nebula"></div>
+    <div class="stars"></div>
+    <div id="altLines"></div>
+
+    <!-- ROCKET & FIRE SPRITE -->
+    <div id="rocketWrap" class="idle">
+      <svg id="rocket" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hullG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8"/>
+            <stop offset="35%" stop-color="#f8fafc"/>
+            <stop offset="70%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+          <linearGradient id="noseG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#b91c1c"/>
+            <stop offset="45%" stop-color="#ff4d5a"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+          <clipPath id="portClip"><circle cx="60" cy="84" r="18"/></clipPath>
+        </defs>
+        <!-- Swept Delta Fins -->
+        <path d="M34 114 L8 156 L36 148 Z" fill="#e63946" stroke="#7f1d1d" stroke-width="2"/>
+        <path d="M86 114 L112 156 L84 148 Z" fill="#e63946" stroke="#7f1d1d" stroke-width="2"/>
+        <!-- RCS Thrusters -->
+        <rect x="26" y="72" width="6" height="12" rx="2" fill="#475569"/>
+        <rect x="88" y="72" width="6" height="12" rx="2" fill="#475569"/>
+        <!-- Metallic Fuselage -->
+        <path d="M60 12 C84 36 88 70 86 146 L34 146 C32 70 36 36 60 12 Z" fill="url(#hullG)" stroke="#334155" stroke-width="2"/>
+        <!-- Crimson Nose Cone -->
+        <path d="M60 12 C74 26 81 42 84 54 L36 54 C39 42 46 26 60 12 Z" fill="url(#noseG)"/>
+        <rect x="35" y="52" width="50" height="6" fill="#ffb938"/>
+        <rect x="34" y="132" width="52" height="8" fill="#1e293b"/>
+        <!-- Porthole Window with Live Pilot -->
+        <circle cx="60" cy="84" r="21" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="60" cy="84" r="18" fill="#0f172a"/>
+        <g id="rocketPilotSlot" clip-path="url(#portClip)"></g>
+        <ellipse cx="53" cy="75" rx="6" ry="3" fill="#fff" opacity=".28" transform="rotate(-25 53 75)"/>
+        <!-- Center Fin & Bell Nozzle -->
+        <path d="M57 122 L63 122 L64 152 L56 152 Z" fill="#b91c1c"/>
+        <path d="M44 146 L76 146 L82 164 L38 164 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+        <ellipse cx="60" cy="164" rx="21" ry="4" fill="#0f172a"/>
+      </svg>
+      <!-- Multi-layered Exhaust Flame Sprite -->
+      <svg id="flame" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 4 Q40 122 68 4 Q40 24 12 4 Z" fill="#ff3d00"/>
+        <path d="M20 4 Q40 94 60 4 Q40 18 20 4 Z" fill="#ffb020"/>
+        <path d="M29 4 Q40 62 51 4 Q40 14 29 4 Z" fill="#fff6a0"/>
+      </svg>
+    </div>
+
+    <!-- LAUNCHPAD -->
+    <div class="launchpad">
+      <div id="tower" title="Launch Control Tower">
+        <div id="towerClock">12:00</div>
+        <div class="tower-win"></div>
+      </div>
+      <div class="gantry"></div>
+      <div class="pad-deck"></div>
+      <div id="flagpole" title="Launchpad Flag">
+        <div class="pole"></div>
+        <div class="flag"></div>
+      </div>
+      <div class="ground"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOREGROUND UI -->
+<div id="ui">
+  <div class="topbar">
+    <div class="brand" id="btnHomeLogo">
+      <span>🚀</span>
+      <h1>ROKILLION</h1>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnLB">🏆 <span class="hide-xs">Board</span></button>
+      <button class="icon-btn" id="btnSuggest">💡</button>
+      <button class="icon-btn" id="btnMute">🔊</button>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <section id="scrHome" class="screen active">
+    <div class="hero-card">
+      <div id="setupBanner" class="setup-warn" style="display:none">
+        <span>⚙️ Connect Supabase to enable live prompts &amp; multiplayer.</span>
+        <button class="btn-sm pri" id="btnOpenCfg">Setup</button>
+      </div>
+
+      <div class="pilot-strip">
+        <div class="pilot-avatar-box" id="homePilotSvg"></div>
+        <div class="pilot-meta">
+          <div class="tag">Flight Crew Pilot</div>
+          <div class="pname" id="homePilotName">Anonymous Pilot</div>
+        </div>
+        <button class="btn-customize" id="btnHomeAvatar">✨ Customize Pilot</button>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-btn primary" id="btnDaily">
+          <div class="mtitle">🚀 DAILY LAUNCH</div>
+          <div class="msub">7 prompts · 25s each · 1 flight per weekday · Global Board</div>
+        </button>
+        <button class="mode-btn" id="btnEndless">
+          <div class="mtitle">♾️ ENDLESS FLIGHT</div>
+          <div class="msub">7 random modern prompts</div>
+        </button>
+        <button class="mode-btn" id="btnArchive">
+          <div class="mtitle">🗓️ FLIGHT ARCHIVE</div>
+          <div class="msub">Replay past daily missions</div>
+        </button>
+        <button class="mode-btn hot" id="btnHotRocket">
+          <div class="mtitle">🔥 HOT ROCKET MULTIPLAYER</div>
+          <div class="msub">2–6 pilots · Live hot-potato pass · No account needed</div>
+        </button>
+      </div>
+
+      <div class="tier-legend">
+        <div class="tier-pill" style="color:var(--t0)">TROPO 10</div>
+        <div class="tier-pill" style="color:var(--t1)">STRATO 30</div>
+        <div class="tier-pill" style="color:var(--t2)">MESO 60</div>
+        <div class="tier-pill" style="color:var(--t3)">THERMO 85</div>
+        <div class="tier-pill" style="color:var(--t4)">ROKILLION 100</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY SCREEN -->
+  <section id="scrPlay" class="screen">
+    <div class="hud-top">
+      <div class="hud-stat">
+        <span class="hud-lbl" id="hudMode">DAILY</span>
+        <span class="hud-val" id="hudStep">1 / 7</span>
+      </div>
+      <div class="timer-ring" id="hudTimer">25</div>
+      <div class="hud-stat right">
+        <span class="hud-lbl" id="hudAlt">0m</span>
+        <span class="hud-val" id="hudScore">0 pts</span>
+      </div>
+    </div>
+
+    <div class="callout" id="callout">
+      <div class="ctier" id="calloutTier">ONE IN A ROKILLION!</div>
+      <div class="csub" id="calloutSub">+100 pts · +1,000m</div>
+    </div>
+
+    <div class="prompt-dock">
+      <div class="prompt-cat" id="playCat">CATEGORY</div>
+      <div class="prompt-q" id="playQ">Loading mission...</div>
+      <div class="fuzzy-bar" id="fuzzyBar">
+        <span>Did you mean <strong id="fuzzyWord"></strong>?</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn-sm ok" id="btnFuzzyYes">Lock In</button>
+          <button class="btn-sm" id="btnFuzzyNo">No</button>
+        </div>
+      </div>
+      <div class="ans-row">
+        <input id="ansInput" class="ans-input" type="text" placeholder="Type a rare answer..." autocomplete="off" spellcheck="false">
+        <button class="btn-launch" id="btnSubmitAns">LAUNCH</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="msg-line" id="playMsg"></div>
+        <button class="btn-skip" id="btnSkip">Skip Prompt →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS SCREEN -->
+  <section id="scrResult" class="screen">
+    <div class="res-card">
+      <div class="res-head">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase" id="resModeTag">MISSION COMPLETE</div>
+        <div class="res-score" id="resScore">0 PTS</div>
+        <div class="res-alt" id="resAlt">MAX ALTITUDE: 0m</div>
+      </div>
+
+      <div class="post-box" id="postScoreBox" style="display:none">
+        <div style="font-size:13px;font-weight:700">Post to Today's Daily Leaderboard (No account needed)</div>
+        <div style="display:flex;gap:8px">
+          <input id="nickDaily" class="field" maxlength="16" placeholder="Pilot nickname (3-16 chars)">
+          <button class="btn-sm pri" id="btnPostScore" style="white-space:nowrap">Post Score</button>
+        </div>
+        <div id="postStatus" style="font-size:12px;color:var(--t2)"></div>
+      </div>
+
+      <div id="resBreakdown" style="display:flex;flex-direction:column;gap:8px"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-sm pri" id="btnShareRes" style="flex:1">📋 Copy Flight Log</button>
+        <button class="btn-sm" id="btnPlayAgain" style="flex:1">🚀 Fly Again</button>
+        <button class="btn-sm" id="btnBackHome" style="flex:1">🏠 Launchpad</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOT ROCKET MULTIPLAYER SCREEN -->
+  <section id="scrParty" class="screen">
+    <div class="party-card">
+      <!-- ENTRY VIEW -->
+      <div id="partyEntry" style="display:flex;flex-direction:column;gap:12px">
+        <div class="modal-head">
+          <h2>🔥 HOT ROCKET</h2>
+          <button class="btn-sm" id="btnPartyHome">← Back</button>
+        </div>
+        <div class="pilot-strip">
+          <div class="pilot-avatar-box" id="partyEntryAvatar"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+            <input id="nickParty" class="field" maxlength="16" placeholder="Your Pilot Nickname (3-16)">
+          </div>
+          <button class="btn-customize" id="btnPartyEntryCustomize">✨ Pilot</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn-sm pri" id="btnPartyQuick" style="padding:12px">⚡ Quick Play (Public)</button>
+          <button class="btn-sm" id="btnPartyCreate" style="padding:12px">🔒 Private Room</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="joinCodeInput" class="field" maxlength="4" placeholder="4-Letter Room Code" style="text-transform:uppercase;letter-spacing:.15em;font-weight:800">
+          <button class="btn-sm ok" id="btnPartyJoin" style="white-space:nowrap">Join Room</button>
+        </div>
+        <div id="partyEntryErr" style="font-size:12px;color:var(--danger);font-weight:700"></div>
+      </div>
+
+      <!-- LOBBY / MATCH VIEW -->
+      <div id="partyRoom" style="display:none;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="room-code-badge" id="roomCodeDisp" title="Click to copy">----</div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700" id="roomStatusTag">LOBBY</div>
+              <div style="font-size:13px;font-weight:800" id="roomRoundTag">Waiting for pilots...</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn-customize" id="btnLobbyCustomize">✨ Customize Character</button>
+            <button class="btn-sm bad" id="btnPartyLeave">Leave</button>
+          </div>
+        </div>
+
+        <div id="partyEventBanner" style="font-size:13px;font-weight:800;color:var(--t3);min-height:18px;text-align:center"></div>
+
+        <div id="partyPromptBox" style="display:none;background:rgba(0,0,0,.35);border:1px solid var(--t2);border-radius:16px;padding:12px">
+          <div style="font-size:11px;color:var(--t2);font-weight:800;text-transform:uppercase">PASS THE OVERHEATING ROCKET!</div>
+          <div id="partyPromptText" style="font-size:19px;font-weight:800;margin:4px 0"></div>
+          <div class="used-chips" id="partyUsedChips"></div>
+        </div>
+
+        <div class="arena-grid" id="partyGrid"></div>
+
+        <div id="partyTurnBox" style="display:none;flex-direction:column;gap:6px">
+          <div class="ans-row">
+            <input id="partyAnsInput" class="ans-input" placeholder="YOUR TURN! Type an answer fast..." autocomplete="off">
+            <button class="btn-launch" id="btnPartySubmit">PASS 🚀</button>
+          </div>
+          <div id="partyTurnMsg" style="font-size:12px;color:var(--danger);font-weight:700"></div>
+        </div>
+
+        <div id="partyHostBar" style="display:none;justify-content:center">
+          <button class="btn-sm pri" id="btnPartyStart" style="padding:12px 24px;font-size:14px">🚀 LAUNCH HOT ROCKET</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- AVATAR CUSTOMIZER MODAL -->
+<div class="modal-bg" id="modAvatar">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>✨ CUSTOMIZE PILOT</h2>
+      <button class="close-x" data-close="modAvatar">×</button>
+    </div>
+    <div class="av-preview-wrap">
+      <div id="avBigPreview" style="width:128px;height:148px;display:flex;align-items:center;justify-content:center"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:13px;color:var(--muted)">100% Free · Live-synced in Hot Rocket lobbies &amp; Leaderboards</div>
+        <button class="btn-sm" id="btnAvRandom">🎲 Randomize Pilot</button>
+        <button class="btn-sm pri" data-close="modAvatar">✅ Done</button>
+      </div>
+    </div>
+    <div class="av-tabs" id="avTabs"></div>
+    <div id="avPanel"></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD MODAL -->
+<div class="modal-bg" id="modLB">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🏆 DAILY LEADERBOARD</h2>
+      <button class="close-x" data-close="modLB">×</button>
+    </div>
+    <div id="lbMeta" style="font-size:12px;color:var(--muted)"></div>
+    <div id="lbList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- ARCHIVE MODAL -->
+<div class="modal-bg" id="modArchive">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🗓️ FLIGHT ARCHIVE</h2>
+      <button class="close-x" data-close="modArchive">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">Replay past daily flights anytime (does not affect today's main leaderboard).</div>
+    <div id="archiveList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+</div>
+
+<!-- SUGGEST PROMPT MODAL -->
+<div class="modal-bg" id="modSuggest">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>💡 SUGGEST A PROMPT</h2>
+      <button class="close-x" data-close="modSuggest">×</button>
+    </div>
+    <input id="sugPrompt" class="field" maxlength="160" placeholder="e.g. Name a terrible superpower">
+    <textarea id="sugSamples" class="field" rows="3" placeholder="Optional sample answers (common -> rare)..."></textarea>
+    <button class="btn-sm pri" id="btnSendSug" style="padding:11px">Send to Mission Control</button>
+  </div>
+</div>
+
+<!-- SUPABASE SETUP MODAL -->
+<div class="modal-bg" id="modCfg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>⚙️ SUPABASE CONNECTION</h2>
+      <button class="close-x" data-close="modCfg">×</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">Paste your Supabase Project URL and Anon Key (or hardcode them at the top of <code>index.html</code> for GitHub Pages).</div>
+    <input id="cfgUrl" class="field" placeholder="https://YOUR-PROJECT.supabase.co">
+    <input id="cfgKey" class="field" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+    <button class="btn-sm pri" id="btnSaveCfg" style="padding:11px">Save &amp; Connect</button>
+  </div>
+</div>
+
+<!-- ADMIN DOSSIER MODAL (5 TAPS ON CONTROL TOWER CLOCK) -->
+<div class="modal-bg" id="modAdmin">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head">
+      <h2>🕵️ MISSION CONTROL DOSSIER</h2>
+      <button class="close-x" data-close="modAdmin">×</button>
+    </div>
+    <div id="admAuth" style="display:flex;gap:8px">
+      <input id="admPw" class="field" type="password" placeholder="Admin password">
+      <button class="btn-sm pri" id="btnAdmLogin">Unlock</button>
+    </div>
+    <div id="admBody" style="display:none;flex-direction:column;gap:12px">
+      <div class="av-tabs" id="admTabs">
+        <button class="av-tab active" data-atab="online">Live Pilots</button>
+        <button class="av-tab" data-atab="scores">Score Queue</button>
+        <button class="av-tab" data-atab="sugs">Suggestions</button>
+        <button class="av-tab" data-atab="time">Time Machine</button>
+        <button class="av-tab" data-atab="prompts">Prompts</button>
+        <button class="av-tab" data-atab="fx">Live FX</button>
+      </div>
+      <div id="admPane" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  /* ====== CONFIG (Edit these 2 lines for GitHub Pages deployment) ====== */
+  const DEFAULT_SB_URL = '';
+  const DEFAULT_SB_KEY = '';
+
+  const getSB = () => ({
+    url: (localStorage.getItem('rk_sb_url') || DEFAULT_SB_URL).replace(/\/+$/, ''),
+    key: localStorage.getItem('rk_sb_key') || DEFAULT_SB_KEY
+  });
+
+  async function rpc(fn, params = {}) {
+    const { url, key } = getSB();
+    if (!url || !key) throw new Error('Supabase not configured');
+    const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': key,
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify(params)
+    });
+    const txt = await r.text();
+    let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+    if (!r.ok) throw new Error((data && (data.message || data.error)) || `RPC ${fn} failed (${r.status})`);
+    return data;
+  }
+
+  /* ====== VISITOR ID, NICKNAME, AVATAR STORAGE ====== */
+  let VISITOR = localStorage.getItem('rk_visitor');
+  if (!VISITOR) {
+    VISITOR = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem('rk_visitor', VISITOR);
+  }
+  const getNick = () => localStorage.getItem('rk_nick') || '';
+  const setNick = (n) => localStorage.setItem('rk_nick', (n || '').trim().slice(0, 16));
+
+  /* ====== TIER METADATA ====== */
+  const TIERS = [
+    { name: 'TROPOSPHERE', pts: 10, alt: 100, color: '#c9b08a' },
+    { name: 'STRATOSPHERE', pts: 30, alt: 300, color: '#ef7f45' },
+    { name: 'MESOSPHERE', pts: 60, alt: 600, color: '#5ec8e8' },
+    { name: 'THERMOSPHERE', pts: 85, alt: 850, color: '#ffb938' },
+    { name: 'ONE IN A ROKILLION', pts: 100, alt: 1000, color: '#ff4fb0' }
+  ];
+
+  /* ====== WEB AUDIO SYNTH ENGINE ====== */
+  let actx = null;
+  let muted = localStorage.getItem('rk_mute') === '1';
+  const ensureAudio = () => {
+    if (muted) return null;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  const sfx = {
+    tone(freq, dur = .12, type = 'triangle', vol = .14, endFreq = null) {
+      const c = ensureAudio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + dur);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    },
+    tick(urgent) { this.tone(urgent ? 880 : 520, .05, 'sine', urgent ? .14 : .06); },
+    miss() { this.tone(170, .18, 'sawtooth', .12, 95); },
+    fuzzy() { this.tone(440, .09, 'sine', .1, 620); },
+    hit(tier) {
+      const notes = [330, 440, 554, 659, 880];
+      const base = notes[tier] || 440;
+      this.tone(base, .18, 'triangle', .16);
+      setTimeout(() => this.tone(base * 1.25, .22, 'triangle', .14), 75);
+      if (tier >= 3) setTimeout(() => this.tone(base * 1.5, .32, 'sine', .16), 150);
+      // Thrust whoosh
+      const c = ensureAudio(); if (!c) return;
+      const buf = c.createBuffer(1, c.sampleRate * .35, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 320 + tier * 180;
+      g.gain.value = .12 + tier * .02;
+      src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+    },
+    boom() {
+      this.tone(120, .45, 'sawtooth', .2, 32);
+      setTimeout(() => this.tone(75, .35, 'square', .15, 25), 60);
+    }
+  };
+
+  /* ====== BLOOKET/QUIZIZZ AVATAR CATALOG & SVG RENDERER ====== */
+  const AV_CAT = {
+    body: ['Classic', 'Slim', 'Athletic', 'Astronaut Suit', 'Robot', 'Bulldog Mascot'],
+    skin: ['#fde2c8', '#f5c79e', '#e0a578', '#c68652', '#9e6238', '#704224', '#8ce0b8', '#9ec5ff'],
+    hair: ['Short', 'Spiky', 'Bob', 'Long', 'Curly', 'Ponytail', 'Mohawk', 'Buzz', 'Afro', 'Bald'],
+    hairColor: ['#1e1b18', '#5c3a21', '#b56727', '#e6c24c', '#c9332b', '#ff4fb0', '#38bdf8', '#e2e8f0'],
+    hat: ['None', 'Astronaut Helmet', 'Hard Hat', 'Crown', 'Viking Helmet', 'Propeller Cap', 'Top Hat', 'Beanie', 'Traffic Cone', 'Headphones', 'Halo', 'Party Hat', 'Chef Hat'],
+    top: ['Flight Jacket', 'Hoodie', 'Space Suit', 'Lab Coat', 'Varsity Jacket', 'Suit & Tie', 'Referee Stripes', 'Hawaiian Shirt', 'Armor Chestplate'],
+    pants: ['Flight Pants', 'Jeans', 'Cargo Shorts', 'Space Trousers', 'Sweatpants', 'Track Pants'],
+    shoes: ['Sneakers', 'Moon Boots', 'High Tops'],
+    prop: ['None', 'Shovel', 'Rocket Wrench', 'Raygun', 'Graphing Calculator', 'Flag', 'Crystal Staff', 'Microphone']
+  };
+
+  let AVATAR = (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('rk_avatar') || 'null');
+      if (saved && saved.body) return saved;
+    } catch {}
+    return {
+      body: 'Classic', skin: '#f5c79e', hair: 'Spiky', hairColor: '#1e1b18',
+      hat: 'Astronaut Helmet', top: 'Flight Jacket', pants: 'Flight Pants', shoes: 'Moon Boots', prop: 'Rocket Wrench'
+    };
+  })();
+
+  function saveAvatar() {
+    localStorage.setItem('rk_avatar', JSON.stringify(AVATAR));
+    renderPilotPreviews();
+    if (party.code) {
+      rpc('party_avatar', { p_code: party.code, p_visitor: VISITOR, p_avatar: AVATAR, p_username: getNick() || null }).catch(() => {});
+    }
+  }
+
+  function charSVG(av = AVATAR, portrait = false) {
+    const a = { ...AVATAR, ...(av || {}) };
+    const isBot = a.body === 'Robot';
+    const isDog = a.body === 'Bulldog Mascot';
+    const isAstroBody = a.body === 'Astronaut Suit';
+    const skin = isBot ? '#94a3b8' : isDog ? '#c28b59' : a.skin;
+    const tw = a.body === 'Slim' ? 24 : a.body === 'Athletic' || isAstroBody ? 36 : 30;
+    const tx = 50 - tw / 2;
+
+    // Hair SVG
+    let hairSvg = '';
+    if (!isBot && !isDog && a.hair !== 'Bald') {
+      const hc = a.hairColor;
+      const map = {
+        Short: `<path d="M32 34 Q34 15 50 15 Q66 15 68 34 Q60 25 50 25 Q40 25 32 34 Z" fill="${hc}"/>`,
+        Spiky: `<path d="M31 34 L34 14 L43 22 L50 10 L57 22 L66 14 L69 34 Q50 24 31 34 Z" fill="${hc}"/>`,
+        Bob: `<path d="M30 44 L30 28 Q32 14 50 14 Q68 14 70 28 L70 44 L65 44 L65 30 Q50 24 35 30 L35 44 Z" fill="${hc}"/>`,
+        Long: `<path d="M28 54 L30 26 Q32 13 50 13 Q68 13 70 26 L72 54 L64 54 L64 30 Q50 24 36 30 L36 54 Z" fill="${hc}"/>`,
+        Curly: `<g fill="${hc}"><circle cx="35" cy="24" r="7"/><circle cx="44" cy="18" r="8"/><circle cx="56" cy="18" r="8"/><circle cx="65" cy="24" r="7"/><circle cx="33" cy="32" r="5"/><circle cx="67" cy="32" r="5"/></g>`,
+        Ponytail: `<path d="M32 32 Q34 15 50 15 Q66 15 68 32 Q50 24 32 32 Z" fill="${hc}"/><path d="M67 24 Q79 26 77 44 Q71 38 66 32 Z" fill="${hc}"/>`,
+        Mohawk: `<path d="M45 26 L44 7 L50 12 L56 7 L55 26 Z" fill="${hc}"/>`,
+        Buzz: `<path d="M34 30 Q36 18 50 18 Q64 18 66 30 Q50 24 34 30 Z" fill="${hc}" opacity=".85"/>`,
+        Afro: `<circle cx="50" cy="25" r="21" fill="${hc}"/>`
+      };
+      hairSvg = map[a.hair] || '';
+    }
+
+    // Hat SVG
+    const hats = {
+      'None': '',
+      'Astronaut Helmet': `<circle cx="50" cy="34" r="23" fill="rgba(186,230,253,.24)" stroke="#e2e8f0" stroke-width="3"/><path d="M36 25 Q42 19 52 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>`,
+      'Hard Hat': `<path d="M29 28 Q31 11 50 11 Q69 11 71 28 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><rect x="26" y="26" width="48" height="5" rx="2" fill="#eab308"/>`,
+      'Crown': `<path d="M34 25 L36 11 L44 19 L50 9 L56 19 L64 11 L66 25 Z" fill="#ffb938" stroke="#b45309" stroke-width="1.5"/>`,
+      'Viking Helmet': `<path d="M32 28 Q34 14 50 14 Q66 14 68 28 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/><path d="M32 22 Q20 18 22 7 Q27 16 34 18 Z" fill="#f8fafc"/><path d="M68 22 Q80 18 78 7 Q73 16 66 18 Z" fill="#f8fafc"/>`,
+      'Propeller Cap': `<path d="M33 27 Q35 14 50 14 Q65 14 67 27 Z" fill="#3b82f6"/><path d="M43 27 Q45 14 50 14 Q55 14 57 27 Z" fill="#ef4444"/><rect x="31" y="25" width="38" height="4" rx="2" fill="#facc15"/><rect x="49" y="9" width="2" height="6" fill="#cbd5e1"/><ellipse cx="50" cy="10" rx="11" ry="2.5" fill="#ff4fb0"/>`,
+      'Top Hat': `<rect x="36" y="5" width="28" height="20" rx="2" fill="#1e293b"/><rect x="36" y="20" width="28" height="4" fill="#ef4444"/><rect x="28" y="24" width="44" height="4" rx="2" fill="#0f172a"/>`,
+      'Beanie': `<path d="M32 29 Q33 13 50 13 Q67 13 68 29 Z" fill="#ec4899"/><rect x="31" y="25" width="38" height="5" rx="2" fill="#be185d"/><circle cx="50" cy="11" r="4" fill="#fbcfe8"/>`,
+      'Traffic Cone': `<polygon points="50,3 35,27 65,27" fill="#f97316"/><polygon points="45,12 55,12 58,17 42,17" fill="#fff"/><rect x="30" y="25" width="40" height="4" rx="1" fill="#ea580c"/>`,
+      'Headphones': `<path d="M30 34 Q30 12 50 12 Q70 12 70 34" fill="none" stroke="#38bdf8" stroke-width="4"/><rect x="25" y="28" width="7" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/><rect x="68" y="28" width="7" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>`,
+      'Halo': `<ellipse cx="50" cy="10" rx="15" ry="4" fill="none" stroke="#fde047" stroke-width="3"/>`,
+      'Party Hat': `<polygon points="50,4 36,27 64,27" fill="#8b5cf6"/><circle cx="50" cy="4" r="3" fill="#fde047"/><circle cx="46" cy="18" r="2" fill="#ff4fb0"/><circle cx="54" cy="22" r="2" fill="#5ec8e8"/>`,
+      'Chef Hat': `<circle cx="41" cy="15" r="8" fill="#fff"/><circle cx="50" cy="12" r="9" fill="#fff"/><circle cx="59" cy="15" r="8" fill="#fff"/><rect x="36" y="18" width="28" height="10" fill="#f1f5f9"/>`
+    };
+
+    // Tops SVG
+    const topColors = {
+      'Flight Jacket': ['#c2410c', '#fbbf24'],
+      'Hoodie': ['#6366f1', '#e0e7ff'],
+      'Space Suit': ['#e2e8f0', '#ff5a36'],
+      'Lab Coat': ['#f8fafc', '#38bdf8'],
+      'Varsity Jacket': ['#dc2626', '#fef08a'],
+      'Suit & Tie': ['#1e293b', '#ef4444'],
+      'Referee Stripes': ['#f8fafc', '#0f172a'],
+      'Hawaiian Shirt': ['#14b8a6', '#f472b6'],
+      'Armor Chestplate': ['#64748b', '#38bdf8']
+    };
+    const [tc1, tc2] = isAstroBody ? ['#f1f5f9', '#ff5a36'] : (topColors[a.top] || ['#3b82f6', '#fff']);
+    let topDetail = `<rect x="${tx + tw/2 - 3}" y="55" width="6" height="24" fill="${tc2}" opacity=".85"/>`;
+    if (a.top === 'Referee Stripes') {
+      topDetail = `<rect x="${tx+5}" y="54" width="4" height="28" fill="#0f172a"/><rect x="${tx+tw-9}" y="54" width="4" height="28" fill="#0f172a"/><rect x="48" y="54" width="4" height="28" fill="#0f172a"/>`;
+    } else if (a.top === 'Hawaiian Shirt') {
+      topDetail = `<circle cx="${tx+8}" cy="63" r="3" fill="#f472b6"/><circle cx="${tx+tw-8}" cy="72" r="3" fill="#fde047"/><circle cx="50" cy="68" r="2.5" fill="#fff"/>`;
+    } else if (a.top === 'Suit & Tie') {
+      topDetail = `<polygon points="50,55 46,72 50,78 54,72" fill="#ef4444"/>`;
+    }
+
+    // Pants SVG
+    const pColors = {
+      'Flight Pants': '#334155', 'Jeans': '#2563eb', 'Cargo Shorts': '#a16207',
+      'Space Trousers': '#cbd5e1', 'Sweatpants': '#64748b', 'Track Pants': '#0f172a'
+    };
+    const pc = pColors[a.pants] || '#334155';
+    const legH = a.pants === 'Cargo Shorts' ? 14 : 24;
+
+    // Shoes SVG
+    const sColors = { 'Sneakers': '#ef4444', 'Moon Boots': '#f8fafc', 'High Tops': '#8b5cf6' };
+    const sc = sColors[a.shoes] || '#ef4444';
+
+    // Props SVG
+    const props = {
+      'None': '',
+      'Shovel': `<line x1="80" y1="45" x2="80" y2="96" stroke="#92400e" stroke-width="3"/><path d="M74 92 L86 92 L84 106 L80 110 L76 106 Z" fill="#94a3b8"/>`,
+      'Rocket Wrench': `<line x1="78" y1="54" x2="88" y2="82" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="52" r="6" fill="none" stroke="#94a3b8" stroke-width="3"/>`,
+      'Raygun': `<rect x="74" y="64" width="17" height="8" rx="3" fill="#ff4fb0"/><rect x="75" y="70" width="5" height="9" rx="1" fill="#334155"/><circle cx="92" cy="68" r="3" fill="#5ec8e8"/>`,
+      'Graphing Calculator': `<rect x="74" y="60" width="16" height="22" rx="2" fill="#1e293b" stroke="#94a3b8"/><rect x="76" y="63" width="12" height="7" fill="#86efac"/>`,
+      'Flag': `<line x1="82" y1="30" x2="82" y2="98" stroke="#e2e8f0" stroke-width="2.5"/><polygon points="83,32 98,38 83,45" fill="#ff5a36"/>`,
+      'Crystal Staff': `<line x1="82" y1="36" x2="82" y2="104" stroke="#78350f" stroke-width="3"/><polygon points="82,22 75,34 82,42 89,34" fill="#5ec8e8"/>`,
+      'Microphone': `<line x1="78" y1="62" x2="86" y2="76" stroke="#334155" stroke-width="3.5"/><circle cx="77" cy="59" r="5" fill="#cbd5e1"/>`
+    };
+
+    // Face
+    let faceSvg = `<circle cx="43" cy="36" r="2.6" fill="#0f172a"/><circle cx="57" cy="36" r="2.6" fill="#0f172a"/><path d="M44 44 Q50 49 56 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    if (isBot) {
+      faceSvg = `<rect x="37" y="31" width="26" height="8" rx="3" fill="#0f172a"/><circle cx="44" cy="35" r="2.5" fill="#5ec8e8"/><circle cx="56" cy="35" r="2.5" fill="#5ec8e8"/><rect x="43" y="43" width="14" height="3" rx="1" fill="#334155"/>`;
+    } else if (isDog) {
+      faceSvg = `<ellipse cx="33" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="67" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="50" cy="43" rx="11" ry="7" fill="#f5e6d3"/><circle cx="43" cy="35" r="2.6" fill="#0f172a"/><circle cx="57" cy="35" r="2.6" fill="#0f172a"/><ellipse cx="50" cy="40" rx="4" ry="2.6" fill="#1e1b18"/><path d="M46 45 Q50 48 54 45" stroke="#1e1b18" stroke-width="1.8" fill="none"/>`;
+    }
+
+    const headBlock = `
+      ${a.hair === 'Afro' ? hairSvg : ''}
+      ${isBot ? `<rect x="33" y="19" width="34" height="32" rx="7" fill="${skin}" stroke="#475569" stroke-width="1.5"/>` : `<circle cx="50" cy="35" r="17" fill="${skin}"/>`}
+      ${a.hair !== 'Afro' ? hairSvg : ''}
+      ${faceSvg}
+      ${hats[a.hat] || ''}
+    `;
+
+    if (portrait) {
+      return `<g transform="translate(36,61) scale(.48)">${headBlock}</g>`;
+    }
+
+    return `<svg viewBox="0 0 100 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- Legs & Shoes -->
+      <rect x="38" y="81" width="10" height="${legH}" rx="3" fill="${pc}"/>
+      <rect x="52" y="81" width="10" height="${legH}" rx="3" fill="${pc}"/>
+      ${a.pants === 'Cargo Shorts' ? `<rect x="39" y="95" width="8" height="10" fill="${skin}"/><rect x="53" y="95" width="8" height="10" fill="${skin}"/>` : ''}
+      <rect x="35" y="104" width="14" height="8" rx="4" fill="${sc}"/>
+      <rect x="51" y="104" width="14" height="8" rx="4" fill="${sc}"/>
+      <!-- Torso & Arms -->
+      <rect x="${tx - 8}" y="56" width="9" height="22" rx="4" fill="${tc1}"/>
+      <rect x="${tx + tw - 1}" y="56" width="9" height="22" rx="4" fill="${tc1}"/>
+      <rect x="${tx}" y="53" width="${tw}" height="31" rx="7" fill="${tc1}" stroke="rgba(0,0,0,.22)"/>
+      ${topDetail}
+      ${headBlock}
+      ${props[a.prop] || ''}
+    </svg>`;
+  }
+
+  /* ====== PARTICLE FX ENGINE ====== */
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let particles = [];
+  function resizeFx() { fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
+  addEventListener('resize', resizeFx); resizeFx();
+
+  function burst(x, y, color = '#ffb938', count = 28) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * 6.5;
+      particles.push({
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
+        r: 2.5 + Math.random() * 4, color, life: 1, decay: .018 + Math.random() * .022
+      });
+    }
+  }
+  function fxLoop() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += .12; p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+    requestAnimationFrame(fxLoop);
+  }
+  fxLoop();
+
+  /* ====== WORLD ALTITUDE & ROCKET CAMERA ====== */
+  const MAX_ALT = 7800;
+  const SKY_H = 6200;
+  const skyEl = document.getElementById('sky');
+  const rocketWrap = document.getElementById('rocketWrap');
+
+  // Build altitude ruler lines
+  (() => {
+    const marks = [
+      { m: 100, lbl: '100m · TROPOSPHERE', c: '#c9b08a' },
+      { m: 700, lbl: '700m · STRATOSPHERE', c: '#ef7f45' },
+      { m: 1800, lbl: '1,800m · MESOSPHERE', c: '#5ec8e8' },
+      { m: 3500, lbl: '3,500m · THERMOSPHERE', c: '#ffb938' },
+      { m: 5500, lbl: '5,500m · DEEP SPACE', c: '#ff4fb0' },
+      { m: 7000, lbl: '7,000m · ONE IN A ROKILLION', c: '#ff4fb0' }
+    ];
+    const box = document.getElementById('altLines');
+    marks.forEach(k => {
+      const bottomPx = 110 + (k.m / MAX_ALT) * (SKY_H - 360);
+      const d = document.createElement('div');
+      d.className = 'alt-line';
+      d.style.bottom = bottomPx + 'px';
+      d.innerHTML = `<span style="color:${k.c}">${k.lbl}</span><span style="color:${k.c}">${k.m.toLocaleString()}m</span>`;
+      box.appendChild(d);
+    });
+  })();
+
+  let currentAlt = 0;
+  function setAltitude(alt, tier = -1) {
+    currentAlt = Math.max(0, Math.min(MAX_ALT, alt));
+    const rocketBottom = 94 + (currentAlt / MAX_ALT) * (SKY_H - 420);
+    rocketWrap.style.bottom = rocketBottom + 'px';
+    const targetCam = Math.max(0, rocketBottom - innerHeight * 0.42);
+    skyEl.style.transform = `translateY(${targetCam}px)`;
+
+    rocketWrap.classList.remove('idle', 'launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
+    if (tier >= 0) {
+      rocketWrap.classList.add('launching', `thrust-${tier}`);
+      burst(innerWidth / 2, innerHeight * 0.56, TIERS[tier].color, 26 + tier * 8);
+      setTimeout(() => {
+        rocketWrap.classList.remove('launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
+        rocketWrap.classList.add('idle');
+      }, 1150);
+    } else {
+      rocketWrap.classList.add('idle');
+    }
+  }
+  setAltitude(0);
+
+  /* ====== UI HELPERS ====== */
+  const $ = (id) => document.getElementById(id);
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    if (id === 'scrHome') setAltitude(0);
+  }
+  function openMod(id) { $(id).classList.add('open'); }
+  function closeMod(id) { $(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeMod(b.dataset.close));
+  document.querySelectorAll('.modal-bg').forEach(bg => bg.onclick = (e) => { if (e.target === bg) bg.classList.remove('open'); });
+
+  let toastT = null;
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function renderPilotPreviews() {
+    $('homePilotSvg').innerHTML = charSVG(AVATAR);
+    $('partyEntryAvatar').innerHTML = charSVG(AVATAR);
+    $('rocketPilotSlot').innerHTML = charSVG(AVATAR, true);
+    $('homePilotName').textContent = getNick() || 'Anonymous Pilot';
+    if ($('modAvatar').classList.contains('open')) $('avBigPreview').innerHTML = charSVG(AVATAR);
+  }
+
+  /* ====== AVATAR CUSTOMIZER UI ====== */
+  const AV_TABS = [
+    ['body', 'Body'], ['skin', 'Skin'], ['hair', 'Hair'], ['hat', 'Hat'],
+    ['top', 'Top'], ['pants', 'Pants'], ['shoes', 'Shoes'], ['prop', 'Prop']
+  ];
+  let curAvTab = 'hat';
+  function renderAvPicker() {
+    $('avBigPreview').innerHTML = charSVG(AVATAR);
+    $('avTabs').innerHTML = AV_TABS.map(([k, lbl]) =>
+      `<button class="av-tab ${curAvTab === k ? 'active' : ''}" data-avt="${k}">${lbl}</button>`
+    ).join('');
+    $('avTabs').querySelectorAll('[data-avt]').forEach(b => b.onclick = () => { curAvTab = b.dataset.avt; renderAvPicker(); });
+
+    const p = $('avPanel');
+    if (curAvTab === 'skin') {
+      p.innerHTML = `<div class="swatch-row">${AV_CAT.skin.map(c =>
+        `<div class="swatch ${AVATAR.skin === c ? 'sel' : ''}" style="background:${c}" data-sk="${c}"></div>`
+      ).join('')}</div>`;
+      p.querySelectorAll('[data-sk]').forEach(el => el.onclick = () => { AVATAR.skin = el.dataset.sk; saveAvatar(); renderAvPicker(); });
+    } else if (curAvTab === 'hair') {
+      p.innerHTML = `
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:700">HAIR COLOR</div>
+        <div class="swatch-row" style="margin-bottom:10px">${AV_CAT.hairColor.map(c =>
+          `<div class="swatch ${AVATAR.hairColor === c ? 'sel' : ''}" style="background:${c}" data-hc="${c}"></div>`
+        ).join('')}</div>
+        <div class="av-grid">${AV_CAT.hair.map(v =>
+          `<button class="av-opt ${AVATAR.hair === v ? 'sel' : ''}" data-val="${v}">${v}</button>`
+        ).join('')}</div>`;
+      p.querySelectorAll('[data-hc]').forEach(el => el.onclick = () => { AVATAR.hairColor = el.dataset.hc; saveAvatar(); renderAvPicker(); });
+      p.querySelectorAll('[data-val]').forEach(el => el.onclick = () => { AVATAR.hair = el.dataset.val; saveAvatar(); renderAvPicker(); });
+    } else {
+      p.innerHTML = `<div class="av-grid">${AV_CAT[curAvTab].map(v =>
+        `<button class="av-opt ${AVATAR[curAvTab] === v ? 'sel' : ''}" data-val="${v}">${v}</button>`
+      ).join('')}</div>`;
+      p.querySelectorAll('[data-val]').forEach(el => el.onclick = () => { AVATAR[curAvTab] = el.dataset.val; saveAvatar(); renderAvPicker(); });
+    }
+  }
+  function openAvatarPicker() { renderAvPicker(); openMod('modAvatar'); }
+  $('btnHomeAvatar').onclick = openAvatarPicker;
+  $('btnPartyEntryCustomize').onclick = openAvatarPicker;
+  $('btnLobbyCustomize').onclick = openAvatarPicker;
+  $('btnAvRandom').onclick = () => {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    for (const k of Object.keys(AV_CAT)) AVATAR[k] = pick(AV_CAT[k]);
+    saveAvatar(); renderAvPicker();
+  };
+
+  /* ====== ANTI-CHEAT TELEMETRY (runTm) ====== */
+  const TM = {
+    startedAt: 0, keys: 0, pastes: 0, blurAt: 0, blurMs: 0, touch: false,
+    reset() { this.startedAt = Date.now(); this.keys = 0; this.pastes = 0; this.blurAt = 0; this.blurMs = 0; },
+    snapshot(ans, pts) {
+      return {
+        ms: Math.max(0, Date.now() - this.startedAt),
+        keys: this.keys, pastes: this.pastes, blurMs: this.blurMs,
+        touch: this.touch, ans: ans || '', pts: pts || 0
+      };
+    }
+  };
+  function runTm() {
+    window.addEventListener('touchstart', () => { TM.touch = true; }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) TM.blurAt = Date.now();
+      else if (TM.blurAt) { TM.blurMs += Date.now() - TM.blurAt; TM.blurAt = 0; }
+    });
+    $('ansInput').addEventListener('keydown', () => { TM.keys++; });
+    $('ansInput').addEventListener('paste', () => { TM.pastes++; });
+  }
+  runTm();
+
+  /* ====== SOLO FLIGHT ENGINE (DAILY / ENDLESS / ARCHIVE) ====== */
+  const GAME = {
+    mode: 'daily', day: null, prompts: [], idx: 0, score: 0, alt: 0,
+    results: [], runlog: [], promptStart: 0, timerId: null, busy: false, fuzzyWord: null
+  };
+
+  function dailyKey(day) { return `rk_daily_${day}`; }
+  function saveDailyProgress() {
+    if (GAME.mode !== 'daily' || !GAME.day) return;
+    localStorage.setItem(dailyKey(GAME.day), JSON.stringify({
+      day: GAME.day, prompts: GAME.prompts, idx: GAME.idx, score: GAME.score,
+      alt: GAME.alt, results: GAME.results, runlog: GAME.runlog,
+      promptStart: GAME.promptStart, finished: GAME.idx >= GAME.prompts.length
+    }));
+  }
+
+  async function startSolo(mode, day = null) {
+    try {
+      let data;
+      if (mode === 'daily') {
+        data = await rpc('get_daily_prompts', { p_day: day });
+        const d = data.day;
+        const saved = JSON.parse(localStorage.getItem(dailyKey(d)) || 'null');
+        if (saved && saved.finished) {
+          toast('You already completed today\'s Daily Launch! Showing results.');
+          Object.assign(GAME, { ...saved, mode: 'daily' });
+          return finishSolo(true);
+        }
+        if (saved && saved.prompts && saved.prompts.length) {
+          Object.assign(GAME, { ...saved, mode: 'daily', busy: false, fuzzyWord: null });
+          showScreen('scrPlay');
+          setAltitude(GAME.alt);
+          return loadPrompt(true);
+        }
+        Object.assign(GAME, {
+          mode: 'daily', day: d, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+        });
+      } else if (mode === 'archive') {
+        data = await rpc('get_daily_prompts', { p_day: day });
+        Object.assign(GAME, {
+          mode: 'archive', day: data.day, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+        });
+      } else {
+        data = await rpc('get_endless_prompts', { p_count: 7 });
+        Object.assign(GAME, {
+          mode: 'endless', day: null, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+        });
+      }
+
+      if (!GAME.prompts.length) return toast('No prompts found. Run seed_prompts.sql in Supabase!');
+      showScreen('scrPlay');
+      setAltitude(0);
+      loadPrompt(false);
+    } catch (e) {
+      toast(e.message);
+      if (e.message.includes('Supabase')) openMod('modCfg');
+    }
+  }
+
+  function loadPrompt(resuming) {
+    clearInterval(GAME.timerId);
+    if (GAME.idx >= GAME.prompts.length) return finishSolo(false);
+    const pr = GAME.prompts[GAME.idx];
+    $('hudMode').textContent = GAME.mode === 'daily' ? `DAILY · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS';
+    $('hudStep').textContent = `${GAME.idx + 1} / ${GAME.prompts.length}`;
+    $('hudScore').textContent = `${GAME.score} pts`;
+    $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
+    $('playCat').textContent = pr.x || 'MISSION PROMPT';
+    $('playQ').textContent = pr.p;
+    $('playMsg').textContent = '';
+    $('fuzzyBar').classList.remove('show');
+    GAME.fuzzyWord = null;
+    $('ansInput').value = '';
+    $('ansInput').disabled = false;
+    $('ansInput').focus();
+
+    if (!resuming) GAME.promptStart = Date.now();
+    TM.reset();
+    TM.startedAt = GAME.promptStart;
+    saveDailyProgress();
+
+    let lastSec = 99;
+    const tick = () => {
+      const rem = Math.max(0, 25 - (Date.now() - GAME.promptStart) / 1000);
+      const ceil = Math.ceil(rem);
+      $('hudTimer').textContent = ceil;
+      $('hudTimer').classList.toggle('urgent', ceil <= 5);
+      if (ceil !== lastSec && ceil <= 5 && ceil > 0) sfx.tick(true);
+      lastSec = ceil;
+      if (rem <= 0) {
+        clearInterval(GAME.timerId);
+        recordPromptResult(null, -1, 0, 0);
+      }
+    };
+    tick();
+    GAME.timerId = setInterval(tick, 120);
+  }
+
+  function showCallout(tier, name, pts, alt) {
+    const t = TIERS[tier];
+    const c = $('callout');
+    c.style.borderColor = t.color;
+    $('calloutTier').style.color = t.color;
+    $('calloutTier').textContent = t.name + '!';
+    $('calloutSub').textContent = `${name} · +${pts} pts · +${alt}m`;
+    c.classList.add('show');
+    setTimeout(() => c.classList.remove('show'), 1400);
+  }
+
+  function recordPromptResult(name, tier, pts, alt) {
+    clearInterval(GAME.timerId);
+    const pr = GAME.prompts[GAME.idx];
+    GAME.score += pts;
+    GAME.alt += alt;
+    GAME.results.push({ idx: pr.idx, pid: pr.pid, day: pr.day || GAME.day, p: pr.p, name, tier, pts, alt });
+    GAME.runlog.push(TM.snapshot(name || '', pts));
+    GAME.idx++;
+    GAME.promptStart = Date.now();
+    saveDailyProgress();
+
+    if (tier >= 0) {
+      sfx.hit(tier);
+      setAltitude(GAME.alt, tier);
+      showCallout(tier, name, pts, alt);
+      $('ansInput').disabled = true;
+      setTimeout(() => loadPrompt(false), 1150);
+    } else {
+      sfx.miss();
+      loadPrompt(false);
+    }
+  }
+
+  async function submitAnswer(overrideRaw = null) {
+    if (GAME.busy) return;
+    const raw = (overrideRaw !== null ? overrideRaw : $('ansInput').value).trim();
+    if (!raw) return;
+    const pr = GAME.prompts[GAME.idx];
+    GAME.busy = true;
+    $('playMsg').textContent = '';
+    try {
+      const res = await rpc('check_answer', {
+        p_mode: GAME.mode,
+        p_day: pr.day || GAME.day,
+        p_prompt_id: pr.pid,
+        p_idx: pr.idx,
+        p_raw: raw
+      });
+      if (res.status === 'hit') {
+        $('fuzzyBar').classList.remove('show');
+        recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt);
+      } else if (res.status === 'fuzzy') {
+        sfx.fuzzy();
+        GAME.fuzzyWord = res.suggestion;
+        $('fuzzyWord').textContent = res.suggestion;
+        $('fuzzyBar').classList.add('show');
+      } else {
+        sfx.miss();
+        $('playMsg').textContent = 'Not on radar — try another answer!';
+        $('ansInput').classList.remove('shake');
+        void $('ansInput').offsetWidth;
+        $('ansInput').classList.add('shake');
+        $('ansInput').select();
+      }
+    } catch (e) {
+      $('playMsg').textContent = e.message;
+    } finally {
+      GAME.busy = false;
+    }
+  }
+
+  $('btnSubmitAns').onclick = () => submitAnswer();
+  $('ansInput').onkeydown = (e) => { if (e.key === 'Enter') submitAnswer(); };
+  $('btnFuzzyYes').onclick = () => { if (GAME.fuzzyWord) { $('ansInput').value = GAME.fuzzyWord; submitAnswer(GAME.fuzzyWord); } };
+  $('btnFuzzyNo').onclick = () => { $('fuzzyBar').classList.remove('show'); $('ansInput').focus(); };
+  $('btnSkip').onclick = () => recordPromptResult(null, -1, 0, 0);
+
+  async function finishSolo(alreadyDone) {
+    clearInterval(GAME.timerId);
+    showScreen('scrResult');
+    $('resModeTag').textContent = GAME.mode === 'daily' ? `DAILY LAUNCH · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS FLIGHT';
+    $('resScore').textContent = `${GAME.score} PTS`;
+    $('resAlt').textContent = `MAX ALTITUDE: ${GAME.alt.toLocaleString()}m`;
+    $('postScoreBox').style.display = GAME.mode === 'daily' ? 'flex' : 'none';
+    $('nickDaily').value = getNick();
+    $('postStatus').textContent = '';
+
+    if (GAME.mode === 'archive' && !alreadyDone) {
+      rpc('log_archive', { p_visitor: VISITOR, p_day: GAME.day, p_score: GAME.score, p_depth: GAME.alt }).catch(() => {});
+    }
+
+    $('resBreakdown').innerHTML = '<div style="font-size:13px;color:var(--muted)">Loading server rarity breakdown...</div>';
+    try {
+      const items = GAME.results.map(r => ({ idx: r.idx, pid: r.pid }));
+      const bd = await rpc('get_round_breakdown', { p_mode: GAME.mode, p_day: GAME.day, p_items: items });
+      $('resBreakdown').innerHTML = GAME.results.map((r, i) => {
+        const info = (bd && bd[i]) || {};
+        const t = r.tier >= 0 ? TIERS[r.tier] : null;
+        const samps = (info.samples || []).map((arr, ti) =>
+          (arr || []).slice(0, 2).map(w => `<span class="bd-chip" style="border-color:${TIERS[ti].color};color:${TIERS[ti].color}">${w}</span>`).join('')
+        ).join('');
+        return `<div class="bd-item">
+          <div class="bd-top">
+            <span>${i + 1}. ${r.p}</span>
+            <span style="color:${t ? t.color : 'var(--muted)'}">${r.name ? `${r.name} (+${r.pts})` : 'Missed (0)'}</span>
+          </div>
+          <div class="bd-samples">${samps}</div>
+        </div>`;
+      }).join('');
+    } catch {
+      $('resBreakdown').innerHTML = GAME.results.map((r, i) =>
+        `<div class="bd-item"><div class="bd-top"><span>${i + 1}. ${r.p}</span><span>${r.name || 'Missed'} (+${r.pts})</span></div></div>`
+      ).join('');
+    }
+  }
+
+  $('btnPostScore').onclick = async () => {
+    const nick = $('nickDaily').value.trim();
+    if (nick.length < 3) return toast('Nickname must be 3–16 characters');
+    setNick(nick); renderPilotPreviews();
+    try {
+      const res = await rpc('submit_score', {
+        p_visitor: VISITOR, p_day: GAME.day, p_username: nick,
+        p_avatar: AVATAR, p_score: GAME.score, p_depth: GAME.alt, p_runlog: GAME.runlog
+      });
+      if (!res.ok) return toast(res.error || 'Could not post score');
+      $('postStatus').textContent = res.status === 'held'
+        ? 'Score submitted and queued for Mission Control review.'
+        : '✅ Posted to today\'s Daily Leaderboard!';
+      toast('Score posted!');
+    } catch (e) { toast(e.message); }
+  };
+
+  $('btnShareRes').onclick = () => {
+    const dots = GAME.results.map(r => r.tier < 0 ? '⬛' : ['🟫','🟧','🟦','🟨','🟪'][r.tier]).join('');
+    const txt = `🚀 ROKILLION ${GAME.day || 'Endless'}\n${dots}\n${GAME.score} pts · ${GAME.alt.toLocaleString()}m`;
+    navigator.clipboard.writeText(txt).then(() => toast('Flight log copied!'));
+  };
+  $('btnPlayAgain').onclick = () => startSolo(GAME.mode === 'daily' ? 'endless' : GAME.mode, GAME.day);
+  $('btnBackHome').onclick = () => showScreen('scrHome');
+
+  /* ====== LEADERBOARD & ARCHIVE ====== */
+  async function openLeaderboard() {
+    openMod('modLB');
+    $('lbList').innerHTML = '<div style="color:var(--muted)">Loading pilots...</div>';
+    try {
+      const d = await rpc('get_leaderboard', { p_day: null, p_visitor: VISITOR });
+      $('lbMeta').textContent = `Flight Date: ${d.day} (Eastern Time)`;
+      const rows = d.rows || [];
+      if (!rows.length) {
+        $('lbList').innerHTML = '<div style="color:var(--muted)">No flights logged yet today. Be the first!</div>';
+        return;
+      }
+      $('lbList').innerHTML = rows.map((r, i) => `
+        <div class="row-item">
+          <div style="font-family:var(--font-display);width:26px;color:${i < 3 ? 'var(--t3)' : 'var(--muted)'}">#${i + 1}</div>
+          <div style="width:42px;height:46px;flex-shrink:0">${charSVG(r.avatar)}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:800">${r.username}</div>
+            <div style="font-size:11px;color:var(--t2)">${Number(r.depth).toLocaleString()}m altitude</div>
+          </div>
+          <div style="font-family:var(--font-display);font-size:16px;color:var(--t3)">${r.score}</div>
+        </div>`).join('');
+    } catch (e) {
+      $('lbList').innerHTML = `<div style="color:var(--danger)">${e.message}</div>`;
+    }
+  }
+  $('btnLB').onclick = openLeaderboard;
+
+  async function openArchive() {
+    openMod('modArchive');
+    $('archiveList').innerHTML = '<div style="color:var(--muted)">Loading archive...</div>';
+    try {
+      const [ar, best] = await Promise.all([
+        rpc('daily_archive'),
+        rpc('archive_best', { p_visitor: VISITOR })
+      ]);
+      const days = ar.days || [];
+      if (!days.length) {
+        $('archiveList').innerHTML = '<div style="color:var(--muted)">No past daily flights archived yet.</div>';
+        return;
+      }
+      $('archiveList').innerHTML = days.map(d => `
+        <div class="row-item">
+          <div style="flex:1">
+            <div style="font-weight:800">${d.day}</div>
+            <div style="font-size:11px;color:var(--muted)">${d.count} prompts ${best[d.day] != null ? `· Best: ${best[d.day]} pts` : ''}</div>
+          </div>
+          <button class="btn-sm pri" data-aday="${d.day}">Fly →</button>
+        </div>`).join('');
+      $('archiveList').querySelectorAll('[data-aday]').forEach(b => b.onclick = () => {
+        closeMod('modArchive'); startSolo('archive', b.dataset.aday);
+      });
+    } catch (e) {
+      $('archiveList').innerHTML = `<div style="color:var(--danger)">${e.message}</div>`;
+    }
+  }
+
+  /* ====== HOT ROCKET MULTIPLAYER ====== */
+  const party = { code: null, pollId: null, state: null, lastEvAt: null, typeTimer: null };
+
+  function openPartyScreen() {
+    showScreen('scrParty');
+    $('nickParty').value = getNick();
+    $('partyEntryAvatar').innerHTML = charSVG(AVATAR);
+    $('partyEntryErr').textContent = '';
+    if (!party.code) {
+      $('partyEntry').style.display = 'flex';
+      $('partyRoom').style.display = 'none';
+    }
+  }
+
+  function enterRoom(room) {
+    party.code = room.code;
+    party.state = room;
+    $('partyEntry').style.display = 'none';
+    $('partyRoom').style.display = 'flex';
+    renderParty(room);
+    clearInterval(party.pollId);
+    party.pollId = setInterval(async () => {
+      if (!party.code) return;
+      try {
+        const res = await rpc('party_state', { p_code: party.code, p_visitor: VISITOR });
+        if (res && res.ok && res.room) renderParty(res.room);
+      } catch {}
+    }, 900);
+  }
+
+  function renderParty(r) {
+    party.state = r;
+    $('roomCodeDisp').textContent = r.code;
+    $('roomStatusTag').textContent = r.status.toUpperCase() + (r.is_public ? ' · PUBLIC' : ' · PRIVATE');
+    $('roomRoundTag').textContent = r.status === 'lobby'
+      ? `${r.players.length} / 6 Pilots on Pad`
+      : r.status === 'finished' ? `🏆 Winner: ${r.winner}` : `Round ${r.round_num}`;
+
+    if (r.last_event && r.last_event.at !== party.lastEvAt) {
+      party.lastEvAt = r.last_event.at;
+      if (r.last_event.type === 'boom') {
+        sfx.boom();
+        burst(innerWidth / 2, innerHeight / 2, '#ff3d00', 40);
+        $('partyEventBanner').textContent = `💥 BOOM! ${r.last_event.victim} took a hit${r.last_event.eliminated ? ' and was ELIMINATED!' : '!'}`;
+      } else if (r.last_event.type === 'pass') {
+        sfx.hit(r.last_event.tier || 0);
+        $('partyEventBanner').textContent = `🚀 ${r.last_event.by} passed with "${r.last_event.answer}" (+${r.last_event.pts})${r.last_event.shield ? ' +🛡️ SHIELD!' : ''}`;
+      } else if (r.last_event.type === 'start') {
+        $('partyEventBanner').textContent = '🔥 HOT ROCKET IGNITED! Pass before it blows!';
+      }
+    }
+
+    const isHost = r.host_visitor === VISITOR;
+    $('partyHostBar').style.display = (isHost && (r.status === 'lobby' || r.status === 'finished')) ? 'flex' : 'none';
+    $('btnPartyStart').textContent = r.status === 'finished' ? '🔄 LAUNCH REMATCH' : '🚀 LAUNCH HOT ROCKET';
+    $('partyPromptBox').style.display = r.status === 'playing' ? 'block' : 'none';
+    if (r.status === 'playing') {
+      $('partyPromptText').textContent = r.prompt_text || '';
+      $('partyUsedChips').innerHTML = (r.used_answers || []).slice(-18).map(u => `<span>${u}</span>`).join('');
+    }
+
+    const holder = r.players[r.holder_idx];
+    const myTurn = r.status === 'playing' && holder && holder.visitor === VISITOR;
+    $('partyTurnBox').style.display = myTurn ? 'flex' : 'none';
+    if (myTurn && document.activeElement !== $('partyAnsInput')) $('partyAnsInput').focus();
+
+    $('partyGrid').innerHTML = r.players.map((p, i) => {
+      const isHold = r.status === 'playing' && i === r.holder_idx;
+      const hearts = '❤️'.repeat(Math.max(0, p.hearts || 0)) || '💀';
+      const fuel = '⚡'.repeat(p.fuel || 0) + '·'.repeat(Math.max(0, 3 - (p.fuel || 0)));
+      return `<div class="pilot-pad ${isHold ? 'holding' : ''} ${!p.alive ? 'dead' : ''}">
+        ${isHold ? '<div class="hot-badge">🔥 HOT ROCKET</div>' : ''}
+        <div style="width:66px;height:76px">${charSVG(p.avatar)}</div>
+        <div style="font-weight:800;font-size:13px">${p.username}${p.visitor === r.host_visitor ? ' 👑' : ''}</div>
+        <div style="font-size:12px">${hearts} <span style="color:var(--t2);margin-left:4px">${fuel}</span></div>
+        ${isHold ? `<div class="typing-bubble">${r.typing_text ? `⌨️ ${r.typing_text}` : 'Typing...'}</div>` : `<div style="font-size:11px;color:var(--muted)">${p.score || 0} pts</div>`}
+      </div>`;
+    }).join('');
+  }
+
+  async function partyAction(fn, extra = {}) {
+    const nick = $('nickParty').value.trim();
+    if (nick.length < 3) { $('partyEntryErr').textContent = 'Enter a nickname (3–16 chars)'; return; }
+    setNick(nick); renderPilotPreviews();
+    $('partyEntryErr').textContent = '';
+    try {
+      const res = await rpc(fn, { p_visitor: VISITOR, p_username: nick, p_avatar: AVATAR, ...extra });
+      if (!res.ok) { $('partyEntryErr').textContent = res.error || 'Failed'; return; }
+      enterRoom(res.room);
+    } catch (e) { $('partyEntryErr').textContent = e.message; }
+  }
+
+  $('btnPartyQuick').onclick = () => partyAction('party_quick');
+  $('btnPartyCreate').onclick = () => partyAction('party_create', { p_is_public: false });
+  $('btnPartyJoin').onclick = () => partyAction('party_join', { p_code: $('joinCodeInput').value.trim().toUpperCase() });
+  $('btnPartyStart').onclick = async () => {
+    try {
+      const res = await rpc('party_start', { p_code: party.code, p_visitor: VISITOR });
+      if (!res.ok) return toast(res.error);
+      renderParty(res.room);
+    } catch (e) { toast(e.message); }
+  };
+  $('roomCodeDisp').onclick = () => { navigator.clipboard.writeText(party.code || ''); toast('Room code copied!'); };
+  $('btnPartyLeave').onclick = async () => {
+    clearInterval(party.pollId);
+    if (party.code) rpc('party_leave', { p_code: party.code, p_visitor: VISITOR }).catch(() => {});
+    party.code = null; party.state = null;
+    $('partyEntry').style.display = 'flex'; $('partyRoom').style.display = 'none';
+  };
+  $('btnPartyHome').onclick = () => showScreen('scrHome');
+
+  $('partyAnsInput').oninput = () => {
+    if (!party.code) return;
+    clearTimeout(party.typeTimer);
+    party.typeTimer = setTimeout(() => {
+      rpc('party_type', { p_code: party.code, p_visitor: VISITOR, p_text: $('partyAnsInput').value }).catch(() => {});
+    }, 180);
+  };
+  async function submitPartyAns() {
+    const raw = $('partyAnsInput').value.trim();
+    if (!raw || !party.code) return;
+    $('partyTurnMsg').textContent = '';
+    try {
+      const res = await rpc('party_answer', { p_code: party.code, p_visitor: VISITOR, p_raw: raw });
+      if (!res.ok) { $('partyTurnMsg').textContent = res.error || 'Error'; return; }
+      if (res.judge && res.judge.status === 'hit') {
+        $('partyAnsInput').value = '';
+        renderParty(res.room);
+      } else if (res.judge && res.judge.status === 'dup') {
+        sfx.miss(); $('partyTurnMsg').textContent = `"${res.judge.name}" was already used!`;
+      } else if (res.judge && res.judge.status === 'fuzzy') {
+        sfx.fuzzy(); $('partyAnsInput').value = res.judge.suggestion;
+        $('partyTurnMsg').textContent = `Autofilled "${res.judge.suggestion}" — press Enter to confirm!`;
+      } else {
+        sfx.miss(); $('partyTurnMsg').textContent = 'Miss! Try another answer fast!';
+        $('partyAnsInput').select();
+      }
+    } catch (e) { $('partyTurnMsg').textContent = e.message; }
+  }
+  $('btnPartySubmit').onclick = submitPartyAns;
+  $('partyAnsInput').onkeydown = (e) => { if (e.key === 'Enter') submitPartyAns(); };
+
+  /* ====== SECRET LAUNCHPAD INTERACTIONS (CLOCK ADMIN + FLAGPOLE RESET) ====== */
+  let clockTaps = 0, clockT = null;
+  function updateClock() {
+    const now = new Date();
+    $('towerClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  updateClock(); setInterval(updateClock, 15000);
+  $('towerClock').onclick = () => {
+    clockTaps++;
+    clearTimeout(clockT);
+    clockT = setTimeout(() => { clockTaps = 0; }, 2400);
+    if (clockTaps >= 5) { clockTaps = 0; openMod('modAdmin'); }
+  };
+
+  let flagTaps = 0, flagT = null;
+  $('flagpole').onclick = () => {
+    flagTaps++;
+    clearTimeout(flagT);
+    flagT = setTimeout(() => { flagTaps = 0; }, 2000);
+    if (flagTaps >= 3) {
+      flagTaps = 0;
+      Object.keys(localStorage).filter(k => k.startsWith('rk_daily_')).forEach(k => localStorage.removeItem(k));
+      toast('🚩 Local Daily Flight reset for testing!');
+    }
+  };
+
+  /* ====== ADMIN DOSSIER ====== */
+  let admPw = '';
+  let admTab = 'online';
+  $('btnAdmLogin').onclick = async () => {
+    const pw = $('admPw').value;
+    try {
+      const ok = await rpc('admin_check', { p_pw: pw });
+      if (!ok) return toast('Wrong admin password');
+      admPw = pw;
+      $('admAuth').style.display = 'none';
+      $('admBody').style.display = 'flex';
+      loadAdmTab();
+    } catch (e) { toast(e.message); }
+  };
+  $('admTabs').querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
+    admTab = b.dataset.atab;
+    $('admTabs').querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('active', x === b));
+    loadAdmTab();
+  });
+
+  async function loadAdmTab() {
+    const pane = $('admPane');
+    pane.innerHTML = '<div style="color:var(--muted)">Loading...</div>';
+    try {
+      if (admTab === 'online') {
+        const d = await rpc('admin_online', { p_pw: admPw });
+        pane.innerHTML = (d.online || []).map(p =>
+          `<div class="row-item"><div style="width:36px;height:40px">${charSVG(p.avatar)}</div><div style="flex:1"><b>${p.username}</b> <span style="color:var(--t2);font-size:12px">(${p.mode})</span></div><span style="font-size:11px;color:var(--muted)">${new Date(p.last_seen).toLocaleTimeString()}</span></div>`
+        ).join('') || '<div style="color:var(--muted)">No pilots online in last 3m.</div>';
+      } else if (admTab === 'scores') {
+        const d = await rpc('admin_scores', { p_pw: admPw });
+        pane.innerHTML = (d.scores || []).map(s => `
+          <div class="row-item" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b>${s.username} — ${s.score} pts (${s.status.toUpperCase()})</b>
+              <span style="color:${s.susp >= 70 ? 'var(--danger)' : 'var(--t3)'};font-weight:800">Susp: ${s.susp}</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">Reasons: ${(s.reasons || []).join(', ') || 'none'}</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-sm ok" data-rev="${s.id}:ok">Approve</button>
+              <button class="btn-sm bad" data-rev="${s.id}:rejected">Reject</button>
+            </div>
+          </div>`).join('') || '<div style="color:var(--muted)">No scores today.</div>';
+        pane.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
+          const [id, st] = b.dataset.rev.split(':');
+          await rpc('admin_review_score', { p_pw: admPw, p_id: Number(id), p_status: st });
+          loadAdmTab();
+        });
+      } else if (admTab === 'sugs') {
+        const d = await rpc('admin_suggestions', { p_pw: admPw });
+        pane.innerHTML = (d.suggestions || []).map(s =>
+          `<div class="bd-item"><b>${s.prompt}</b><div style="font-size:11px;color:var(--muted)">by ${s.username} · ${s.sample_answers || ''}</div></div>`
+        ).join('') || '<div style="color:var(--muted)">No suggestions yet.</div>';
+      } else if (admTab === 'time') {
+        pane.innerHTML = `
+          <input id="tmDate" class="field" type="date">
+          <div style="display:flex;gap:8px">
+            <button class="btn-sm pri" id="btnTmSet">Set Override Day</button>
+            <button class="btn-sm" id="btnTmClear">Reset to Live Eastern Time</button>
+          </div>`;
+        $('btnTmSet').onclick = async () => {
+          const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: $('tmDate').value || null });
+          toast('Active day: ' + r.today);
+        };
+        $('btnTmClear').onclick = async () => {
+          const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: null });
+          toast('Reset to live day: ' + r.today);
+        };
+      } else if (admTab === 'prompts') {
+        const d = await rpc('admin_prompts', { p_pw: admPw, p_action: 'list' });
+        pane.innerHTML = (d.prompts || []).map(p => `
+          <div class="row-item">
+            <div style="flex:1"><b>${p.prompt}</b><div style="font-size:11px;color:var(--muted)">${p.category} · ${p.active ? 'Active' : 'Paused'}</div></div>
+            <button class="btn-sm" data-tog="${p.id}">${p.active ? 'Pause' : 'Enable'}</button>
+          </div>`).join('');
+        pane.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
+          await rpc('admin_prompts', { p_pw: admPw, p_action: 'toggle', p_payload: { id: Number(b.dataset.tog) } });
+          loadAdmTab();
+        });
+      } else if (admTab === 'fx') {
+        pane.innerHTML = `
+          <input id="fxMsg" class="field" placeholder="Broadcast message (optional)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn-sm pri" data-fx="confetti">🎉 Confetti</button>
+            <button class="btn-sm pri" data-fx="meteor">☄️ Meteor Shower</button>
+            <button class="btn-sm pri" data-fx="shake">🌋 Rocket Shake</button>
+            <button class="btn-sm pri" data-fx="broadcast">📢 Broadcast</button>
+          </div>`;
+        pane.querySelectorAll('[data-fx]').forEach(b => b.onclick = async () => {
+          await rpc('admin_fx', { p_pw: admPw, p_effect: b.dataset.fx, p_payload: { msg: $('fxMsg').value }, p_duration_sec: 15 });
+          toast('FX sent to all online pilots!');
+        });
+      }
+    } catch (e) { pane.innerHTML = `<div style="color:var(--danger)">${e.message}</div>`; }
+  }
+
+  /* ====== PRESENCE HEARTBEAT & LIVE FX ====== */
+  const seenFx = new Set();
+  async function heartbeat() {
+    const { url, key } = getSB();
+    if (!url || !key) return;
+    const mode = $('scrPlay').classList.contains('active') ? GAME.mode : $('scrParty').classList.contains('active') ? 'hot-rocket' : 'home';
+    try {
+      const res = await rpc('ping_presence', { p_visitor: VISITOR, p_username: getNick() || 'Pilot', p_mode: mode, p_avatar: AVATAR });
+      (res.fx || []).forEach(f => {
+        if (seenFx.has(f.id)) return;
+        seenFx.add(f.id);
+        if (f.effect === 'confetti') {
+          for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * innerWidth, innerHeight * .35, TIERS[i % 5].color, 35), i * 250);
+        } else if (f.effect === 'meteor') {
+          for (let i = 0; i < 6; i++) setTimeout(() => burst(Math.random() * innerWidth, 60, '#ffb938', 24), i * 220);
+        } else if (f.effect === 'shake') {
+          document.body.classList.add('fx-shake');
+          setTimeout(() => document.body.classList.remove('fx-shake'), 3500);
+        } else if (f.effect === 'broadcast' && f.payload && f.payload.msg) {
+          const bar = $('broadcastBar'); bar.textContent = '📢 ' + f.payload.msg; bar.style.display = 'block';
+          setTimeout(() => { bar.style.display = 'none'; }, 10000);
+        }
+      });
+    } catch {}
+  }
+  setInterval(heartbeat, 15000);
+
+  /* ====== BUTTON WIRING & INIT ====== */
+  $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); showScreen('scrHome'); };
+  $('btnDaily').onclick = () => startSolo('daily');
+  $('btnEndless').onclick = () => startSolo('endless');
+  $('btnArchive').onclick = openArchive;
+  $('btnHotRocket').onclick = openPartyScreen;
+  $('btnSuggest').onclick = () => openMod('modSuggest');
+  $('btnSendSug').onclick = async () => {
+    try {
+      const r = await rpc('submit_suggestion', {
+        p_visitor: VISITOR, p_username: getNick() || 'Pilot',
+        p_prompt: $('sugPrompt').value, p_sample_answers: $('sugSamples').value
+      });
+      if (!r.ok) return toast(r.error);
+      $('sugPrompt').value = ''; $('sugSamples').value = '';
+      closeMod('modSuggest'); toast('Suggestion sent!');
+    } catch (e) { toast(e.message); }
+  };
+  $('btnMute').onclick = () => {
+    muted = !muted; localStorage.setItem('rk_mute', muted ? '1' : '0');
+    $('btnMute').textContent = muted ? '🔇' : '🔊';
+  };
+  $('btnMute').textContent = muted ? '🔇' : '🔊';
+
+  $('btnOpenCfg').onclick = () => {
+    const sb = getSB(); $('cfgUrl').value = sb.url; $('cfgKey').value = sb.key; openMod('modCfg');
+  };
+  $('btnSaveCfg').onclick = () => {
+    localStorage.setItem('rk_sb_url', $('cfgUrl').value.trim());
+    localStorage.setItem('rk_sb_key', $('cfgKey').value.trim());
+    closeMod('modCfg'); checkSetup(); heartbeat(); toast('Supabase connected!');
+  };
+  function checkSetup() {
+    const { url, key } = getSB();
+    $('setupBanner').style.display = (url && key) ? 'none' : 'flex';
+  }
+
+  checkSetup();
+  renderPilotPreviews();
+  heartbeat();
+})();
+</script>
+</body>
+</html>
