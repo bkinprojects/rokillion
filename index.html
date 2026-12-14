@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
 
-/* SUBTLE CRT SCANLINES */
+/* SCANLINES */
 #scanlines{
   position:fixed;inset:0;pointer-events:none;z-index:40;
   background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);
@@ -45,6 +45,8 @@ button{cursor:pointer;border:0;background:none}
 
 /* SPACE WORLD */
 #world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#060812}
+#world.impact{animation:wShake .38s}
+@keyframes wShake{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(3px,-1px)}}
 #sky{
   position:absolute;left:0;right:0;bottom:0;height:6600px;
   transition:transform 1.05s cubic-bezier(.22,1,.36,1);
@@ -53,14 +55,14 @@ button{cursor:pointer;border:0;background:none}
 .zone-band{position:absolute;left:0;right:0}
 .space-deco{position:absolute;pointer-events:none}
 
-/* RIGHT-EDGE ALTITUDE RULER (KRILLION STYLE) */
+/* ALTITUDE RULER */
 #ruler{position:absolute;right:0;top:0;bottom:0;width:54px;pointer-events:none;transition:opacity .25s}
 body.on-home #ruler{opacity:0}
 .rtick{position:absolute;right:0;width:8px;height:1px;background:#ffffff2e}
 .rtick.big{width:16px;background:#ffffff66}
 .rtick span{position:absolute;right:20px;top:-7px;font:600 10px var(--f-mo);color:#ffffff66;white-space:nowrap}
 
-/* HORIZON & LAUNCHPAD */
+/* LAUNCHPAD */
 .horizon-floor{
   position:absolute;left:0;right:0;bottom:0;height:var(--hz);
   background:#070a14;border-top:2px solid #24385c;
@@ -100,7 +102,7 @@ body.on-home #ruler{opacity:0}
 #flagpole.wave .flag{animation:flagWave .5s ease-in-out}
 @keyframes flagWave{25%{transform:skewY(-12deg)}50%{transform:skewY(10deg)}}
 
-/* PIXEL ROCKET & FLAME */
+/* ROCKET */
 #rocketWrap{
   position:absolute;left:28%;bottom:calc(var(--hz) + 12px);transform:translateX(-50%);
   width:72px;height:118px;pointer-events:none;z-index:2;
@@ -132,7 +134,7 @@ body:not(.on-home) #rocketWrap{left:50%}
 body.fx-shake{animation:sShake .18s infinite}
 @keyframes sShake{33%{transform:translate(-4px,2px)}66%{transform:translate(4px,-2px)}}
 
-/* CORNER ICON BUTTONS (EXACT KRILLION.IO) */
+/* CORNER BUTTONS */
 .corner-l{position:fixed;top:14px;left:14px;z-index:30;display:flex;flex-direction:column;gap:6px}
 .corner-r{position:fixed;top:14px;right:14px;z-index:30;display:flex;flex-direction:column;gap:6px}
 .sq-btn{
@@ -148,7 +150,7 @@ body.fx-shake{animation:sShake .18s infinite}
 .screen{position:fixed;inset:0;display:none}
 .screen.active{display:block}
 
-/* ====== HOME SCREEN (EXACT KRILLION.IO SPLIT) ====== */
+/* HOME SCREEN */
 #scrHome{
   display:none;grid-template-rows:calc(100vh - var(--hz)) var(--hz);
   pointer-events:none;
@@ -184,7 +186,6 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .err-banner.show{display:flex}
 
-/* HOT ROCKET BUTTON (LIKE PUFFER PARTY) */
 .party-btn{
   position:relative;width:min(300px,100%);height:48px;
   background:#0d1426;border:2px solid var(--cyan);
@@ -198,7 +199,6 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .party-sub{margin-left:auto;font:600 11px var(--f-mo);color:var(--dim);letter-spacing:0}
 
-/* PRIMARY BEGIN LAUNCH BUTTON (LIKE BEGIN DESCENT) */
 .begin-btn{
   width:100%;height:56px;background:#101930;border:2px solid var(--cyan);
   font:700 clamp(14px,2.4vw,18px) var(--f-mo);letter-spacing:.22em;color:#fff;
@@ -207,7 +207,6 @@ body.fx-shake{animation:sShake .18s infinite}
 .begin-btn:hover{background:#182647}
 .begin-btn:active{transform:translateY(2px)}
 
-/* BOTTOM STRIP (LIKE ARCHIVE / UNLIMITED) */
 .deck-foot{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   font-size:11px;color:var(--dim);letter-spacing:.08em;
@@ -225,16 +224,14 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .howto-box ol{padding-left:18px}
 
-/* ====== GAMEPLAY SCREEN (EXACT KRILLION.IO) ====== */
+/* GAMEPLAY SCREEN */
 #scrPlay{display:none;pointer-events:none}
 #scrPlay.active{display:block}
 .hud-bar{
   position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 108px));
   display:grid;grid-template-columns:120px 1fr 120px;align-items:start;gap:10px;pointer-events:auto;
 }
-.hud-box{
-  background:var(--surface);border:1px solid var(--border);padding:6px 12px;
-}
+.hud-box{background:var(--surface);border:1px solid var(--border);padding:6px 12px}
 .hud-box.r{text-align:right}
 .hud-box small{display:block;font-size:9px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 .hud-box b{font:700 18px var(--f-px);color:var(--cyan)}
@@ -246,7 +243,6 @@ body.fx-shake{animation:sShake .18s infinite}
 .pips i.cur{background:var(--pink);border-color:#fff}
 .pips-lbl{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 
-/* CENTER PROMPT CARD */
 .prompt-card{
   position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);
   width:min(540px,calc(100% - 32px));background:var(--surface);border:2px solid var(--border);
@@ -256,7 +252,20 @@ body.fx-shake{animation:sShake .18s infinite}
 .prompt-card h2{margin:10px 0 12px;font:700 clamp(19px,3vw,26px)/1.3 var(--f-mo);color:#fff}
 .prompt-card p{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
 
-/* CENTER REVEAL CARD (WAITING POINT AFTER ANSWERING) */
+/* SUSPENSE CLIMB HUD */
+.climb-hud{
+  position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);
+  width:min(420px,calc(100% - 32px));background:var(--surface);border:2px solid var(--cyan);
+  padding:16px 20px;text-align:center;pointer-events:none;display:none;flex-direction:column;gap:8px;z-index:20;
+}
+.climb-hud.show{display:flex}
+.climb-ans{font:700 18px var(--f-mo);color:#fff}
+.climb-tier{font:700 16px var(--f-px);letter-spacing:.08em}
+.climb-track{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px}
+.climb-track i{height:8px;background:#161e36;border:1px solid var(--border);display:block}
+.climb-track i.lit{background:var(--c);border-color:var(--c)}
+
+/* REVEAL CARD */
 .reveal-card{
   position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);
   width:min(500px,calc(100% - 32px));background:var(--surface);border:2px solid var(--cyan);
@@ -273,7 +282,7 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .rev-next:hover{background:#182647}
 
-/* BOTTOM INPUT DOCK (EXACT KRILLION.IO) */
+/* INPUT DOCK */
 .dock{
   position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);
   width:min(600px,calc(100% - 32px));display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;
@@ -314,7 +323,7 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .fuzzy-bar.show{display:flex}
 
-/* FULL-SCREEN PAGES (RESULTS & HOT ROCKET) */
+/* FULL PAGES */
 .full-page{
   position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;display:none;flex-direction:column;
 }
@@ -391,7 +400,7 @@ body.fx-shake{animation:sShake .18s infinite}
 .swatch{width:28px;height:28px;border:2px solid var(--border);cursor:pointer}
 .swatch.sel{border-color:#fff}
 
-/* BUTTONS & INPUTS */
+/* CONTROLS */
 .btn-sm{
   background:var(--panel);border:1px solid var(--border);padding:7px 12px;
   font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
@@ -438,7 +447,6 @@ textarea.field{height:auto;padding:10px 12px}
 <!-- SPACE WORLD -->
 <div id="world">
   <div id="sky">
-    <!-- Solid flat space bands (deep blue -> indigo -> dark purple -> void black) -->
     <div class="zone-band" style="bottom:0;height:1100px;background:#0e1d3d"></div>
     <div class="zone-band" style="bottom:1100px;height:1200px;background:#0b1530"></div>
     <div class="zone-band" style="bottom:2300px;height:1300px;background:#0f1029"></div>
@@ -448,27 +456,22 @@ textarea.field{height:auto;padding:10px 12px}
     <div id="spaceDecor"></div>
     <div id="ruler"></div>
 
-    <!-- PIXEL ROCKET & FLAME -->
+    <!-- PIXEL ROCKET -->
     <div id="rocketWrap" class="idle">
       <svg id="rocket" viewBox="0 0 36 54" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-        <!-- Nose -->
         <rect x="16" y="2" width="4" height="4" fill="#f43f7f"/>
         <rect x="14" y="6" width="8" height="4" fill="#f43f7f"/>
         <rect x="12" y="10" width="12" height="4" fill="#f43f7f"/>
-        <!-- Body -->
         <rect x="10" y="14" width="16" height="24" fill="#e2e8f0"/>
         <rect x="22" y="14" width="4" height="24" fill="#94a3b8"/>
         <rect x="10" y="14" width="16" height="2" fill="#38bdf8"/>
-        <!-- Porthole -->
         <rect x="14" y="20" width="8" height="8" fill="#1e293b"/>
         <rect x="15" y="21" width="6" height="6" fill="#38bdf8"/>
         <rect x="16" y="22" width="2" height="2" fill="#fff"/>
-        <!-- Fins -->
         <rect x="6" y="28" width="4" height="10" fill="#f43f7f"/>
         <rect x="4" y="34" width="4" height="8" fill="#be185d"/>
         <rect x="26" y="28" width="4" height="10" fill="#f43f7f"/>
         <rect x="28" y="34" width="4" height="8" fill="#be185d"/>
-        <!-- Thruster -->
         <rect x="12" y="38" width="12" height="4" fill="#334155"/>
         <rect x="10" y="42" width="16" height="4" fill="#1e293b"/>
       </svg>
@@ -482,7 +485,7 @@ textarea.field{height:auto;padding:10px 12px}
       </svg>
     </div>
 
-    <!-- LAUNCHPAD ON HORIZON -->
+    <!-- LAUNCHPAD -->
     <div class="pad-group">
       <div id="tower" title="Launch Control Tower">
         <div id="towerClock">12:00</div>
@@ -519,7 +522,7 @@ textarea.field{height:auto;padding:10px 12px}
 
 <!-- UI LAYER -->
 <div id="ui">
-  <!-- HOME SCREEN (KRILLION.IO SPLIT) -->
+  <!-- HOME SCREEN -->
   <section id="scrHome" class="screen active">
     <div class="home-sky">
       <div class="k-logo">ROKILLION</div>
@@ -583,7 +586,14 @@ textarea.field{height:auto;padding:10px 12px}
       <p>▲ rarer answers fly higher ▲</p>
     </div>
 
-    <!-- WAITING REVEAL CARD AFTER EACH ANSWER -->
+    <!-- SUSPENSE CLIMB HUD -->
+    <div class="climb-hud" id="climbHud">
+      <div class="climb-ans" id="climbAns"></div>
+      <div class="climb-tier" id="climbTier">IGNITING...</div>
+      <div class="climb-track" id="climbTrack"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <!-- WAITING REVEAL CARD -->
     <div class="reveal-card" id="revealCard">
       <div class="rev-tier" id="revTier">ONE IN A ROKILLION</div>
       <div class="rev-ans" id="revAns">"Answer"</div>
@@ -643,7 +653,7 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </section>
 
-<!-- HOT ROCKET MULTIPLAYER PAGE -->
+<!-- HOT ROCKET PAGE -->
 <section id="scrParty" class="full-page">
   <div class="page-bar">
     <button class="btn-sm" id="btnPartyHome">‹ Back</button>
@@ -705,7 +715,7 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </section>
 
-<!-- AVATAR CUSTOMIZER MODAL -->
+<!-- AVATAR MODAL -->
 <div class="modal-bg" id="modAvatar">
   <div class="modal">
     <div class="modal-head">
@@ -749,7 +759,7 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </div>
 
-<!-- SUGGEST PROMPT MODAL -->
+<!-- SUGGEST MODAL -->
 <div class="modal-bg" id="modSuggest">
   <div class="modal">
     <div class="modal-head">
@@ -762,7 +772,7 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </div>
 
-<!-- SUPABASE SETUP MODAL -->
+<!-- SUPABASE MODAL -->
 <div class="modal-bg" id="modCfg">
   <div class="modal">
     <div class="modal-head">
@@ -775,7 +785,7 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </div>
 
-<!-- ADMIN MODAL (5 TAPS ON TOWER CLOCK) -->
+<!-- ADMIN MODAL -->
 <div class="modal-bg" id="modAdmin">
   <div class="modal" style="max-width:640px">
     <div class="modal-head">
@@ -842,6 +852,7 @@ textarea.field{height:auto;padding:10px 12px}
   }
   const getNick = () => localStorage.getItem('rk_nick') || '';
   const setNick = (n) => localStorage.setItem('rk_nick', (n || '').trim().slice(0, 16));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* TIERS */
   const TIERS = [
@@ -875,6 +886,8 @@ textarea.field{height:auto;padding:10px 12px}
     tick(urgent) { this.tone(urgent ? 880 : 520, .05, 'sine', urgent ? .14 : .06); },
     miss() { this.tone(170, .18, 'sawtooth', .12, 95); },
     fuzzy() { this.tone(440, .09, 'sine', .1, 620); },
+    pass(i) { this.tone(360 + i * 130, .09, 'triangle', .13); },
+    thud() { this.tone(130, .28, 'sine', .25, 42); },
     hit(tier) {
       const notes = [330, 440, 554, 659, 880];
       const base = notes[tier] || 440;
@@ -1036,14 +1049,14 @@ textarea.field{height:auto;padding:10px 12px}
       if (p.life <= 0) { particles.splice(i, 1); continue; }
       fxCtx.globalAlpha = Math.max(0, p.life);
       fxCtx.fillStyle = p.color;
-      fxCtx.fillRect(p.x, p.y, p.r, p.r);
+      fxCtx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
     }
     fxCtx.globalAlpha = 1;
     requestAnimationFrame(fxLoop);
   }
   fxLoop();
 
-  /* SPACE DECOR & RIGHT RULER */
+  /* SPACE DECOR & RULER */
   const MAX_ALT = 7800;
   const SKY_H = 6600;
   const skyEl = document.getElementById('sky');
@@ -1061,13 +1074,11 @@ textarea.field{height:auto;padding:10px 12px}
       const col = rnd() < .2 ? '#38bdf8' : rnd() < .35 ? '#f43f7f' : '#ffffff';
       html += `<div class="space-deco" style="bottom:${b|0}px;left:${l.toFixed(1)}%;width:${sz}px;height:${sz}px;background:${col};opacity:${(.35 + rnd() * .65).toFixed(2)}"></div>`;
     }
-    // Pixel planets
     html += `<svg class="space-deco" style="bottom:65vh;right:14%;width:68px" viewBox="0 0 20 20" shape-rendering="crispEdges"><rect x="6" y="2" width="8" height="16" fill="#f5b82e"/><rect x="4" y="4" width="12" height="12" fill="#f5b82e"/><rect x="2" y="6" width="16" height="8" fill="#f5b82e"/><rect x="12" y="6" width="4" height="4" fill="#d97706"/></svg>`;
     html += `<svg class="space-deco" style="bottom:1650px;left:10%;width:84px" viewBox="0 0 28 16" shape-rendering="crispEdges"><rect x="2" y="7" width="24" height="2" fill="#38bdf8"/><rect x="10" y="3" width="8" height="10" fill="#8b5cf6"/><rect x="8" y="5" width="12" height="6" fill="#8b5cf6"/></svg>`;
     html += `<svg class="space-deco" style="bottom:3200px;right:12%;width:76px" viewBox="0 0 20 20" shape-rendering="crispEdges"><rect x="6" y="2" width="8" height="16" fill="#f43f7f"/><rect x="4" y="4" width="12" height="12" fill="#f43f7f"/><rect x="6" y="6" width="4" height="4" fill="#be185d"/></svg>`;
     dec.innerHTML = html;
 
-    // Right-edge altitude ruler ticks
     const ruler = document.getElementById('ruler');
     let rHtml = '';
     for (let m = 0; m <= MAX_ALT; m += 100) {
@@ -1089,11 +1100,13 @@ textarea.field{height:auto;padding:10px 12px}
     rocketWrap.classList.remove('idle', 'launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
     if (tier >= 0) {
       rocketWrap.classList.add('launching', `thrust-${tier}`);
-      burst(innerWidth / 2, innerHeight * 0.55, TIERS[tier].color, 26 + tier * 8);
+      burst(innerWidth / 2, innerHeight * 0.55, TIERS[tier].color, 18 + tier * 6);
       setTimeout(() => {
-        rocketWrap.classList.remove('launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
-        rocketWrap.classList.add('idle');
-      }, 1050);
+        if (!GAME.busy) {
+          rocketWrap.classList.remove('launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
+          rocketWrap.classList.add('idle');
+        }
+      }, 900);
     } else {
       rocketWrap.classList.add('idle');
     }
@@ -1198,7 +1211,7 @@ textarea.field{height:auto;padding:10px 12px}
   $('ansInput').addEventListener('keydown', () => { TM.keys++; });
   $('ansInput').addEventListener('paste', () => { TM.pastes++; });
 
-  /* SOLO ENGINE WITH WAITING REVEAL POINT */
+  /* SOLO ENGINE */
   const GAME = {
     mode: 'daily', day: null, prompts: [], idx: 0, score: 0, alt: 0,
     results: [], runlog: [], promptStart: 0, timerId: null, busy: false,
@@ -1241,7 +1254,7 @@ textarea.field{height:auto;padding:10px 12px}
         const saved = JSON.parse(localStorage.getItem(dailyKey(d)) || 'null');
         if (saved && saved.finished) {
           toast('Daily Launch already completed.');
-          Object.assign(GAME, { ...saved, mode: 'daily', waiting: false });
+          Object.assign(GAME, { ...saved, mode: 'daily', waiting: false, busy: false });
           return finishSolo(true);
         }
         if (saved && saved.prompts && saved.prompts.length) {
@@ -1285,6 +1298,7 @@ textarea.field{height:auto;padding:10px 12px}
     clearInterval(GAME.timerId);
     GAME.waiting = false;
     $('revealCard').classList.remove('show');
+    $('climbHud').classList.remove('show');
     if (GAME.idx >= GAME.prompts.length) return finishSolo(false);
 
     const pr = GAME.prompts[GAME.idx];
@@ -1325,9 +1339,12 @@ textarea.field{height:auto;padding:10px 12px}
     GAME.timerId = setInterval(tick, 120);
   }
 
-  function recordPromptResult(name, tier, pts, alt, timedOut = false) {
+  async function recordPromptResult(name, tier, pts, alt, timedOut = false) {
     clearInterval(GAME.timerId);
+    GAME.busy = true;
     const pr = GAME.prompts[GAME.idx];
+    const startAlt = GAME.alt;
+
     GAME.score += pts;
     GAME.alt += alt;
     GAME.results.push({ idx: pr.idx, pid: pr.pid, day: pr.day || GAME.day, p: pr.p, name, tier, pts, alt });
@@ -1336,22 +1353,64 @@ textarea.field{height:auto;padding:10px 12px}
     GAME.promptStart = Date.now();
     saveDailyProgress();
 
-    renderPips();
-    $('hudScore').textContent = `${GAME.score}`;
-    $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
-
-    // Hide input dock & prompt, show waiting Reveal Card
     $('promptCard').style.display = 'none';
     $('playDock').classList.add('off');
     $('dockStatus').style.display = 'none';
     $('fuzzyBar').classList.remove('show');
     $('ansInput').blur();
 
+    // Suspense climb through each tier
+    if (tier >= 0) {
+      const hud = $('climbHud');
+      const bars = [...$('climbTrack').children];
+      bars.forEach(b => { b.className = ''; b.style.removeProperty('--c'); });
+      $('climbAns').textContent = `"${name}"`;
+      $('climbTier').style.color = '#94a3b8';
+      $('climbTier').textContent = 'IGNITING...';
+      hud.style.borderColor = '#38bdf8';
+      hud.classList.add('show');
+
+      rocketWrap.classList.remove('idle');
+      rocketWrap.classList.add('launching', 'thrust-0');
+      await wait(320);
+
+      for (let k = 0; k <= tier; k++) {
+        const tk = TIERS[k];
+        const stepAlt = startAlt + tk.alt;
+        $('climbTier').style.color = tk.color;
+        $('climbTier').textContent = tk.name + (k < tier ? '...' : '!');
+        hud.style.borderColor = tk.color;
+        bars[k].style.setProperty('--c', tk.color);
+        bars[k].classList.add('lit');
+        $('hudAlt').textContent = `${stepAlt.toLocaleString()}m`;
+        setAltitude(stepAlt, k);
+        sfx.pass(k);
+        await wait(k < tier ? 340 : 420);
+      }
+
+      sfx.thud();
+      sfx.hit(tier);
+      burst(innerWidth / 2, innerHeight * 0.5, TIERS[tier].color, 30 + tier * 10);
+      if (tier >= 3) {
+        const w = $('world');
+        w.classList.remove('impact'); void w.offsetWidth; w.classList.add('impact');
+      }
+      await wait(480);
+      hud.classList.remove('show');
+      rocketWrap.classList.remove('launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
+      rocketWrap.classList.add('idle');
+    } else {
+      sfx.miss();
+      await wait(200);
+    }
+
+    renderPips();
+    $('hudScore').textContent = `${GAME.score}`;
+    $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
+
     const rc = $('revealCard');
     if (tier >= 0) {
       const t = TIERS[tier];
-      sfx.hit(tier);
-      setAltitude(GAME.alt, tier);
       rc.style.borderColor = t.color;
       $('revTier').style.color = t.color;
       $('revTier').textContent = t.name;
@@ -1360,7 +1419,6 @@ textarea.field{height:auto;padding:10px 12px}
       $('revPts').textContent = `+${pts} PTS · +${alt.toLocaleString()}m`;
       $('revSub').textContent = t.line;
     } else {
-      sfx.miss();
       rc.style.borderColor = '#475569';
       $('revTier').style.color = '#94a3b8';
       $('revTier').textContent = timedOut ? 'OUT OF TIME' : 'SKIPPED';
@@ -1371,6 +1429,7 @@ textarea.field{height:auto;padding:10px 12px}
     }
 
     $('btnRevNext').textContent = GAME.idx < GAME.prompts.length ? 'LAUNCH HIGHER ▲' : 'SEE RESULTS ▲';
+    GAME.busy = false;
     GAME.waiting = true;
     GAME.waitAt = Date.now();
     rc.classList.add('show');
@@ -1394,31 +1453,42 @@ textarea.field{height:auto;padding:10px 12px}
 
   async function submitAnswer(overrideRaw = null) {
     if (GAME.busy || GAME.waiting) return;
+
+    // Confirm pending autocorrect on second Enter
     if (overrideRaw === null && GAME.fuzzyWord && $('fuzzyBar').classList.contains('show')) {
       const w = GAME.fuzzyWord;
+      GAME.fuzzyWord = null;
+      $('fuzzyBar').classList.remove('show');
       $('ansInput').value = w;
       return submitAnswer(w);
     }
+
     const raw = (overrideRaw !== null ? overrideRaw : $('ansInput').value).trim();
     if (!raw) return;
     const pr = GAME.prompts[GAME.idx];
     GAME.busy = true;
     $('playMsg').textContent = '';
+
     try {
       const res = await rpc('check_answer', {
         p_mode: GAME.mode, p_day: pr.day || GAME.day, p_prompt_id: pr.pid, p_idx: pr.idx, p_raw: raw
       });
       if (res.status === 'hit') {
-        $('fuzzyBar').classList.remove('show');
         GAME.fuzzyWord = null;
-        recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt, false);
-      } else if (res.status === 'fuzzy') {
+        $('fuzzyBar').classList.remove('show');
+        GAME.busy = false;
+        return recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt, false);
+      } else if (res.status === 'fuzzy' && res.suggestion) {
         sfx.fuzzy();
         GAME.fuzzyWord = res.suggestion;
+        $('ansInput').value = res.suggestion;
         $('fuzzyWord').textContent = res.suggestion;
         $('fuzzyBar').classList.add('show');
+        $('ansInput').focus();
       } else {
         sfx.miss();
+        GAME.fuzzyWord = null;
+        $('fuzzyBar').classList.remove('show');
         $('playMsg').textContent = `"${raw}" is not in the database — keep guessing.`;
         $('ansInput').classList.remove('shake');
         void $('ansInput').offsetWidth;
@@ -1434,14 +1504,32 @@ textarea.field{height:auto;padding:10px 12px}
 
   $('btnSubmitAns').onclick = () => submitAnswer();
   $('ansInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); } };
-  $('ansInput').oninput = () => { if (GAME.fuzzyWord) { GAME.fuzzyWord = null; $('fuzzyBar').classList.remove('show'); } };
-  $('btnFuzzyYes').onclick = () => { if (GAME.fuzzyWord) { $('ansInput').value = GAME.fuzzyWord; submitAnswer(GAME.fuzzyWord); } };
-  $('btnFuzzyNo').onclick = () => { GAME.fuzzyWord = null; $('fuzzyBar').classList.remove('show'); $('ansInput').focus(); };
-  $('btnSkip').onclick = () => recordPromptResult(null, -1, 0, 0, false);
+  $('ansInput').oninput = () => {
+    if (GAME.fuzzyWord && $('ansInput').value.trim() !== GAME.fuzzyWord) {
+      GAME.fuzzyWord = null;
+      $('fuzzyBar').classList.remove('show');
+    }
+  };
+  $('btnFuzzyYes').onclick = () => {
+    if (GAME.busy || GAME.waiting || !GAME.fuzzyWord) return;
+    const w = GAME.fuzzyWord;
+    GAME.fuzzyWord = null;
+    $('fuzzyBar').classList.remove('show');
+    $('ansInput').value = w;
+    submitAnswer(w);
+  };
+  $('btnFuzzyNo').onclick = () => {
+    GAME.fuzzyWord = null;
+    $('fuzzyBar').classList.remove('show');
+    $('ansInput').select();
+    $('ansInput').focus();
+  };
+  $('btnSkip').onclick = () => { if (!GAME.busy && !GAME.waiting) recordPromptResult(null, -1, 0, 0, false); };
 
   async function finishSolo(alreadyDone) {
     clearInterval(GAME.timerId);
     GAME.waiting = false;
+    GAME.busy = false;
     showScreen('scrResult');
     $('resModeTag').textContent = GAME.mode === 'daily' ? `DAILY LAUNCH · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS FLIGHT';
     $('resScore').textContent = `${GAME.score} PTS`;
@@ -1809,7 +1897,7 @@ textarea.field{height:auto;padding:10px 12px}
   setInterval(heartbeat, 15000);
 
   /* WIRE & INIT */
-  $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); GAME.waiting = false; showScreen('scrHome'); };
+  $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); GAME.waiting = false; GAME.busy = false; showScreen('scrHome'); };
   $('btnHow').onclick = () => { $('howBox').hidden = !$('howBox').hidden; };
   $('btnDaily').onclick = () => startSolo('daily');
   $('btnEndless').onclick = () => startSolo('endless');
