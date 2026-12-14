@@ -3,579 +3,617 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ROKILLION</title>
+<title>ROKILLION — The Daily Launch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07070d;
-  --surface:#10111a;
-  --panel:#171926;
-  --panel-hi:#1f2233;
-  --border:#26293d;
-  --border-hi:#383d59;
-  --ink:#f4f6ff;
-  --dim:#8c93b2;
-  --gold:#f5b82e;
-  --gold-sh:#9e6d08;
-  --blue:#4f6ef7;
-  --blue-sh:#293fa3;
+  --bg:#060812;
+  --surface:#0c1020;
+  --panel:#11172b;
+  --panel-hi:#19223d;
+  --border:#263354;
+  --cyan:#38bdf8;
+  --pink:#f43f7f;
   --purple:#8b5cf6;
-  --purple-sh:#522da8;
-  --pink:#ec4899;
-  --pink-sh:#9d174d;
+  --gold:#f5b82e;
   --ok:#22c55e;
   --bad:#ef4444;
+  --ink:#f1f5f9;
+  --dim:#7c8db0;
   --t0:#94a3b8;
   --t1:#f97316;
   --t2:#38bdf8;
   --t3:#f5b82e;
   --t4:#e879f9;
+  --f-px:'Silkscreen',monospace;
+  --f-mo:'JetBrains Mono',monospace;
+  --hz:42vh;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 16px/1.45 'Outfit',system-ui,sans-serif;user-select:none}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;border-radius:0!important}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--f-mo);user-select:none}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 [hidden]{display:none!important}
 
-/* ====== SPACE ASCENT WORLD (NO GRADIENTS) ====== */
-#world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#07070d}
+/* SUBTLE CRT SCANLINES */
+#scanlines{
+  position:fixed;inset:0;pointer-events:none;z-index:40;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);
+}
+
+/* SPACE WORLD */
+#world{position:fixed;inset:0;overflow:hidden;z-index:0;background:#060812}
 #sky{
-  position:absolute;left:0;right:0;bottom:0;height:6400px;
-  transition:transform 1.1s cubic-bezier(.22,1,.36,1);
+  position:absolute;left:0;right:0;bottom:0;height:6600px;
+  transition:transform 1.05s cubic-bezier(.22,1,.36,1);
   will-change:transform;
 }
 .zone-band{position:absolute;left:0;right:0}
-.strata-line{position:absolute;left:0;right:0;height:2px;background:#ffffff0d;pointer-events:none}
-.alt-line{
-  position:absolute;left:50%;transform:translateX(-50%);width:min(920px,94vw);
-  border-top:2px dashed #ffffff1f;display:flex;align-items:center;justify-content:space-between;pointer-events:none;
-}
-.alt-line span{
-  font:400 11px 'Bungee',cursive;letter-spacing:.08em;
-  background:var(--surface);border:1px solid var(--border);
-  padding:3px 10px;border-radius:8px;transform:translateY(-50%);
-}
 .space-deco{position:absolute;pointer-events:none}
 
-/* LAUNCHPAD */
-.launchpad{position:absolute;left:0;right:0;bottom:0;height:220px}
-.ground{position:absolute;left:0;right:0;bottom:0;height:76px;background:#0c0d16;border-top:3px solid #26293d}
+/* RIGHT-EDGE ALTITUDE RULER (KRILLION STYLE) */
+#ruler{position:absolute;right:0;top:0;bottom:0;width:54px;pointer-events:none;transition:opacity .25s}
+body.on-home #ruler{opacity:0}
+.rtick{position:absolute;right:0;width:8px;height:1px;background:#ffffff2e}
+.rtick.big{width:16px;background:#ffffff66}
+.rtick span{position:absolute;right:20px;top:-7px;font:600 10px var(--f-mo);color:#ffffff66;white-space:nowrap}
+
+/* HORIZON & LAUNCHPAD */
+.horizon-floor{
+  position:absolute;left:0;right:0;bottom:0;height:var(--hz);
+  background:#070a14;border-top:2px solid #24385c;
+}
+.pad-group{
+  position:absolute;left:0;right:0;bottom:var(--hz);height:160px;pointer-events:auto;
+}
 .pad-deck{
-  position:absolute;left:50%;bottom:76px;transform:translateX(-50%);
-  width:200px;height:18px;background:#1e2235;border:2px solid #383d59;border-bottom:0;border-radius:6px 6px 0 0;
+  position:absolute;left:28%;bottom:0;transform:translateX(-50%);
+  width:130px;height:12px;background:#172038;border:2px solid #33466e;border-bottom:0;
 }
 .pad-stripes{
-  position:absolute;inset:4px 8px;background:repeating-linear-gradient(90deg,#f5b82e 0 14px,#171926 14px 28px);border-radius:2px;
+  position:absolute;inset:2px 4px;
+  background:repeating-linear-gradient(90deg,#f5b82e 0 10px,#11172b 10px 20px);
 }
 .gantry{
-  position:absolute;left:calc(50% - 114px);bottom:76px;width:30px;height:150px;
-  border:2px solid #383d59;background:#131624;
+  position:absolute;left:calc(28% - 78px);bottom:0;width:18px;height:112px;
+  border:2px solid #33466e;background:#0e1526;
 }
-.gantry-arm{position:absolute;top:24px;left:28px;width:44px;height:6px;background:#383d59}
+.gantry-arm{position:absolute;top:18px;left:16px;width:30px;height:4px;background:#33466e}
 #tower{
-  position:absolute;left:max(14px,calc(50% - 250px));bottom:76px;width:72px;height:118px;
-  background:#171926;border:2px solid #2e334d;border-radius:8px 8px 0 0;
-  display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:8px;
+  position:absolute;left:calc(28% - 146px);bottom:0;width:52px;height:78px;
+  background:#11172b;border:2px solid #263354;border-bottom:0;
+  display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:6px;
 }
 #towerClock{
-  width:50px;height:50px;border-radius:50%;background:#0a0b12;border:2px solid var(--gold);
-  display:grid;place-items:center;font:400 11px 'Bungee',cursive;color:var(--gold);cursor:pointer;
+  width:40px;height:22px;background:#060812;border:1px solid var(--cyan);
+  display:grid;place-items:center;font:700 9px var(--f-mo);color:var(--cyan);cursor:pointer;
 }
-#towerClock:active{transform:scale(.92)}
-.tower-win{width:50px;height:12px;background:#38bdf8;border-radius:3px}
+.tower-win{width:38px;height:8px;background:var(--pink)}
 #flagpole{
-  position:absolute;right:max(18px,calc(50% - 240px));bottom:76px;width:48px;height:110px;
+  position:absolute;left:calc(28% + 76px);bottom:0;width:38px;height:76px;
   cursor:pointer;display:flex;align-items:flex-start;
 }
-#flagpole .pole{width:4px;height:110px;background:#94a3b8;border-radius:2px}
-#flagpole .flag{
-  width:38px;height:22px;margin-top:6px;background:var(--pink);
-  clip-path:polygon(0 0,100% 18%,82% 50%,100% 82%,0 100%);
-  transform-origin:left center;
-}
-#flagpole.wave .flag{animation:flagWave .6s ease-in-out}
-@keyframes flagWave{25%{transform:skewY(-12deg)}50%{transform:skewY(10deg)}75%{transform:skewY(-5deg)}}
+#flagpole .pole{width:3px;height:76px;background:#94a3b8}
+#flagpole .flag{width:26px;height:16px;margin-top:4px;background:var(--pink)}
+#flagpole.wave .flag{animation:flagWave .5s ease-in-out}
+@keyframes flagWave{25%{transform:skewY(-12deg)}50%{transform:skewY(10deg)}}
 
-/* ROCKET & SOLID FLAT FLAME SPRITES */
+/* PIXEL ROCKET & FLAME */
 #rocketWrap{
-  position:absolute;left:50%;bottom:94px;transform:translateX(-50%);
-  width:112px;height:186px;pointer-events:none;z-index:2;
-  transition:bottom 1.1s cubic-bezier(.22,1,.36,1);
+  position:absolute;left:28%;bottom:calc(var(--hz) + 12px);transform:translateX(-50%);
+  width:72px;height:118px;pointer-events:none;z-index:2;
+  transition:bottom 1.05s cubic-bezier(.22,1,.36,1),left .6s ease;
 }
-#rocket{width:112px;height:172px;display:block}
-#rocketWrap.launching #rocket{animation:rocketShake .11s infinite}
-@keyframes rocketShake{
-  0%{transform:translate(0,0)}25%{transform:translate(-1.5px,1px)}
-  50%{transform:translate(1.5px,-1px)}75%{transform:translate(-1px,-1px)}100%{transform:translate(1px,1px)}
-}
+body:not(.on-home) #rocketWrap{left:50%}
+#rocket{width:72px;height:108px;display:block;image-rendering:pixelated}
+#rocketWrap.launching #rocket{animation:rShake .1s infinite}
+@keyframes rShake{25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
 #flame{
-  position:absolute;left:50%;top:148px;transform:translateX(-50%) scale(0);
-  width:64px;height:106px;transform-origin:top center;
-  transition:transform .25s ease-out;
+  position:absolute;left:50%;top:96px;transform:translateX(-50%) scale(0);
+  width:38px;height:66px;transform-origin:top center;transition:transform .22s;
 }
-#rocketWrap.idle #flame{transform:translateX(-50%) scale(.36,.3);animation:thrustIdle .26s infinite alternate}
-#rocketWrap.thrust-0 #flame{transform:translateX(-50%) scale(.75,.8);animation:thrust .1s infinite alternate}
-#rocketWrap.thrust-1 #flame{transform:translateX(-50%) scale(.92,1.05);animation:thrust .09s infinite alternate}
-#rocketWrap.thrust-2 #flame{transform:translateX(-50%) scale(1.08,1.3);animation:thrust .08s infinite alternate}
-#rocketWrap.thrust-3 #flame{transform:translateX(-50%) scale(1.22,1.55);animation:thrust .07s infinite alternate}
-#rocketWrap.thrust-4 #flame{transform:translateX(-50%) scale(1.4,1.9);animation:thrust .06s infinite alternate}
-@keyframes thrustIdle{from{transform:translateX(-50%) scale(.32,.26)}to{transform:translateX(-50%) scale(.4,.36)}}
-@keyframes thrust{from{opacity:.92}to{opacity:1}}
+#rocketWrap.idle #flame{transform:translateX(-50%) scale(.35,.28);animation:fIdle .25s infinite alternate}
+#rocketWrap.thrust-0 #flame{transform:translateX(-50%) scale(.7,.8);animation:fBurn .1s infinite alternate}
+#rocketWrap.thrust-1 #flame{transform:translateX(-50%) scale(.88,1.05);animation:fBurn .09s infinite alternate}
+#rocketWrap.thrust-2 #flame{transform:translateX(-50%) scale(1.05,1.3);animation:fBurn .08s infinite alternate}
+#rocketWrap.thrust-3 #flame{transform:translateX(-50%) scale(1.2,1.55);animation:fBurn .07s infinite alternate}
+#rocketWrap.thrust-4 #flame{transform:translateX(-50%) scale(1.38,1.9);animation:fBurn .06s infinite alternate}
+@keyframes fIdle{from{transform:translateX(-50%) scale(.3,.24)}to{transform:translateX(-50%) scale(.38,.34)}}
+@keyframes fBurn{from{opacity:.88}to{opacity:1}}
 
 #fxCanvas{position:fixed;inset:0;pointer-events:none;z-index:5}
-
-/* BROADCAST BANNER */
 #broadcastBar{
   position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;
-  background:var(--gold);color:#090910;font-weight:800;border:2px solid #000;
-  padding:8px 18px;border-radius:10px;font-size:14px;display:none;max-width:92vw;text-align:center;
+  background:var(--gold);color:#060812;font-weight:800;border:2px solid #000;
+  padding:6px 16px;font-size:12px;display:none;max-width:90vw;text-align:center;
 }
-body.fx-shake{animation:screenShake .18s infinite}
-@keyframes screenShake{0%,100%{transform:translate(0,0)}33%{transform:translate(-4px,2px)}66%{transform:translate(4px,-2px)}}
+body.fx-shake{animation:sShake .18s infinite}
+@keyframes sShake{33%{transform:translate(-4px,2px)}66%{transform:translate(4px,-2px)}}
 
-/* ====== TOP BAR (CLEAN CHESS-INSPIRED HEADER) ====== */
-#ui{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;pointer-events:none}
+/* CORNER ICON BUTTONS (EXACT KRILLION.IO) */
+.corner-l{position:fixed;top:14px;left:14px;z-index:30;display:flex;flex-direction:column;gap:6px}
+.corner-r{position:fixed;top:14px;right:14px;z-index:30;display:flex;flex-direction:column;gap:6px}
+.sq-btn{
+  width:34px;height:34px;background:var(--panel);border:1px solid var(--border);
+  display:grid;place-items:center;color:var(--ink);
+}
+.sq-btn:hover{background:var(--panel-hi);border-color:var(--cyan)}
+.sq-btn svg{width:16px;height:16px}
+
+/* SCREENS */
+#ui{position:fixed;inset:0;z-index:10;pointer-events:none}
 #ui > *{pointer-events:auto}
-.topbar{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:max(12px,env(safe-area-inset-top,0px)) 16px 10px;gap:10px;
-}
-.brand{
-  display:flex;align-items:center;gap:10px;cursor:pointer;
-  background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:10px;
-}
-.brand:hover{border-color:var(--border-hi)}
-.brand h1{font:400 17px 'Bungee',cursive;letter-spacing:.06em;color:var(--ink)}
-.top-actions{display:flex;align-items:center;gap:8px}
-.top-btn{
-  background:var(--surface);border:1px solid var(--border);border-radius:10px;
-  height:38px;padding:0 13px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;
-  transition:background .12s,border-color .12s;
-}
-.top-btn:hover{background:var(--panel);border-color:var(--border-hi)}
-.top-btn svg{width:16px;height:16px;flex:none}
+.screen{position:fixed;inset:0;display:none}
+.screen.active{display:block}
 
-/* ====== SCREENS ====== */
-.screen{flex:1;display:none;flex-direction:column;align-items:center;padding:12px 16px max(22px,env(safe-area-inset-bottom,0px));overflow-y:auto}
-.screen.active{display:flex}
+/* ====== HOME SCREEN (EXACT KRILLION.IO SPLIT) ====== */
+#scrHome{
+  display:none;grid-template-rows:calc(100vh - var(--hz)) var(--hz);
+  pointer-events:none;
+}
+#scrHome.active{display:grid}
+.home-sky{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px 16px 40px;text-align:center;pointer-events:none;
+}
+.k-logo{
+  font:700 clamp(38px,7.5vw,76px)/1 var(--f-px);letter-spacing:.08em;color:#fff;
+  text-shadow:-3px 2px 0 var(--pink),3px -2px 0 var(--cyan);
+}
+.k-sub{
+  margin-top:12px;font:700 clamp(12px,1.8vw,17px) var(--f-px);
+  letter-spacing:.26em;color:var(--cyan);
+}
+.k-meta{margin-top:10px;font-size:12px;color:#cbd5e1;letter-spacing:.04em}
 
-/* ====== HOME SCREEN (OPEN SPACE HERO + TACTILE BUTTONS) ====== */
-#scrHome{justify-content:space-between;pointer-events:none}
-#scrHome > *{pointer-events:auto}
-.title-head{text-align:center;margin-top:max(2vh,10px)}
-.title-logo{
-  font:400 clamp(42px,9vw,84px)/1 'Bungee',cursive;color:var(--gold);
-  letter-spacing:.03em;text-shadow:0 5px 0 #1e1b4b,0 9px 0 #090912;
+.home-deck{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px max(16px,env(safe-area-inset-bottom,0px));pointer-events:auto;
 }
-.title-sub{
-  margin-top:10px;font:400 clamp(12px,2vw,16px) 'Bungee',cursive;
-  letter-spacing:.26em;color:#cbd5e1;
-}
-.title-meta{margin-top:6px;font-size:14px;font-weight:600;color:var(--dim)}
+.deck-inner{width:min(520px,100%);display:flex;flex-direction:column;gap:12px}
+.deck-links{display:flex;gap:16px;align-items:center;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.deck-links button{font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.deck-links button:hover{color:var(--cyan)}
 
-.title-controls{
-  width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px;
+.err-banner{
+  background:#221016;border:1px solid var(--bad);color:#fca5a5;
+  padding:8px 12px;font-size:12px;font-weight:700;display:none;
+  align-items:center;justify-content:space-between;gap:8px;
 }
-.setup-warn{
-  background:var(--panel);border:1px solid var(--gold);border-radius:12px;
-  padding:10px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
+.err-banner.show{display:flex}
 
-/* TACTILE 3D BUTTONS (NO GRADIENTS) */
-.big-btn{
-  width:100%;min-height:58px;border-radius:12px;font:400 clamp(16px,2.8vw,21px) 'Bungee',cursive;
-  letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:10px;
-  transition:transform .08s,box-shadow .08s,background .12s;
+/* HOT ROCKET BUTTON (LIKE PUFFER PARTY) */
+.party-btn{
+  position:relative;width:min(300px,100%);height:48px;
+  background:#0d1426;border:2px solid var(--cyan);
+  display:flex;align-items:center;gap:10px;padding:0 16px;
+  font:700 15px var(--f-px);letter-spacing:.08em;color:#fff;
 }
-.big-btn:active{transform:translateY(4px)}
-.big-btn.gold{background:var(--gold);color:#141005;box-shadow:0 5px 0 var(--gold-sh)}
-.big-btn.gold:hover{background:#ffc53d}
-.big-btn.gold:active{box-shadow:0 1px 0 var(--gold-sh)}
+.party-btn:hover{background:#15213d}
+.party-tag{
+  position:absolute;top:-10px;left:10px;background:var(--cyan);color:#060812;
+  font:800 9px var(--f-mo);letter-spacing:.1em;padding:1px 7px;text-transform:uppercase;
+}
+.party-sub{margin-left:auto;font:600 11px var(--f-mo);color:var(--dim);letter-spacing:0}
 
-.big-btn.dark{background:var(--panel);color:var(--ink);border:1px solid var(--border-hi);box-shadow:0 5px 0 #0a0b12}
-.big-btn.dark:hover{background:var(--panel-hi)}
-.big-btn.dark:active{box-shadow:0 1px 0 #0a0b12}
+/* PRIMARY BEGIN LAUNCH BUTTON (LIKE BEGIN DESCENT) */
+.begin-btn{
+  width:100%;height:56px;background:#101930;border:2px solid var(--cyan);
+  font:700 clamp(14px,2.4vw,18px) var(--f-mo);letter-spacing:.22em;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+}
+.begin-btn:hover{background:#182647}
+.begin-btn:active{transform:translateY(2px)}
 
-.big-btn.purple{background:var(--purple);color:#fff;box-shadow:0 5px 0 var(--purple-sh)}
-.big-btn.purple:hover{background:#976df8}
-.big-btn.purple:active{box-shadow:0 1px 0 var(--purple-sh)}
-.big-btn small{font:800 11px 'Outfit',sans-serif;text-transform:uppercase;letter-spacing:.08em;background:#00000033;padding:3px 8px;border-radius:6px}
+/* BOTTOM STRIP (LIKE ARCHIVE / UNLIMITED) */
+.deck-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-size:11px;color:var(--dim);letter-spacing:.08em;
+}
+.foot-btns{display:flex;gap:6px;flex-wrap:wrap}
+.foot-btn{
+  height:30px;padding:0 11px;background:var(--surface);border:1px solid var(--border);
+  font:700 11px var(--f-mo);letter-spacing:.08em;color:#cbd5e1;text-transform:uppercase;
+}
+.foot-btn:hover{border-color:var(--cyan);color:#fff}
 
-.nav3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
-.nav-tile{
-  min-height:58px;border-radius:12px;background:var(--surface);border:1px solid var(--border);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  font:400 12px 'Bungee',cursive;letter-spacing:.05em;color:var(--ink);
-  box-shadow:0 4px 0 #08090f;transition:transform .08s,border-color .12s,background .12s;
+.howto-box{
+  background:var(--surface);border:1px solid var(--border);padding:12px 14px;
+  font-size:12px;color:#cbd5e1;line-height:1.55;
 }
-.nav-tile:hover{background:var(--panel);border-color:var(--border-hi)}
-.nav-tile:active{transform:translateY(3px);box-shadow:0 1px 0 #08090f}
-.nav-tile svg{width:19px;height:19px;color:var(--gold)}
+.howto-box ol{padding-left:18px}
 
-.pilot-bar{
-  display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);
-  border-radius:12px;padding:8px 12px;
+/* ====== GAMEPLAY SCREEN (EXACT KRILLION.IO) ====== */
+#scrPlay{display:none;pointer-events:none}
+#scrPlay.active{display:block}
+.hud-bar{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);width:min(640px,calc(100% - 108px));
+  display:grid;grid-template-columns:120px 1fr 120px;align-items:start;gap:10px;pointer-events:auto;
 }
-.pilot-ava{
-  width:46px;height:50px;border-radius:10px;background:#0c0d16;border:1px solid var(--border-hi);
-  display:grid;place-items:center;overflow:hidden;flex:none;
+.hud-box{
+  background:var(--surface);border:1px solid var(--border);padding:6px 12px;
 }
-.pilot-info{flex:1;min-width:0}
-.pilot-info small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
-.pilot-info b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-box.r{text-align:right}
+.hud-box small{display:block;font-size:9px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.hud-box b{font:700 18px var(--f-px);color:var(--cyan)}
+.hud-box.r b{color:var(--pink)}
 
-/* ====== GAMEPLAY HUD ====== */
-#scrPlay{justify-content:space-between;pointer-events:none}
-#scrPlay > *{pointer-events:auto}
-.hud-top{
-  width:100%;max-width:560px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
-  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 14px;
-}
-.hud-stat{display:flex;flex-direction:column}
-.hud-stat.right{align-items:flex-end}
-.hud-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);font-weight:700}
-.hud-val{font:400 20px 'Bungee',cursive;color:var(--ink)}
-.timer-ring{
-  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
-  font:400 20px 'Bungee',cursive;background:var(--bg);border:3px solid var(--t2);color:var(--ink);
-}
-.timer-ring.urgent{border-color:var(--bad);color:var(--bad);animation:pulseUrgent .45s infinite alternate}
-@keyframes pulseUrgent{from{transform:scale(1)}to{transform:scale(1.07)}}
+.pips-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;padding-top:6px}
+.pips{display:flex;gap:4px}
+.pips i{width:13px;height:13px;background:#161e36;border:1px solid var(--border);display:block}
+.pips i.cur{background:var(--pink);border-color:#fff}
+.pips-lbl{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 
-.callout{
-  position:fixed;top:124px;left:50%;transform:translateX(-50%) scale(.85);
-  opacity:0;pointer-events:none;z-index:25;text-align:center;
-  padding:12px 24px;border-radius:14px;background:var(--surface);border:2px solid var(--t4);
-  transition:all .22s cubic-bezier(.2,1.2,.4,1);
+/* CENTER PROMPT CARD */
+.prompt-card{
+  position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);
+  width:min(540px,calc(100% - 32px));background:var(--surface);border:2px solid var(--border);
+  padding:22px 24px;text-align:left;pointer-events:auto;
 }
-.callout.show{opacity:1;transform:translateX(-50%) scale(1)}
-.callout .ctier{font:400 18px 'Bungee',cursive}
-.callout .csub{font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
+.prompt-card small{display:block;font:700 11px var(--f-mo);letter-spacing:.16em;color:var(--pink);text-transform:uppercase}
+.prompt-card h2{margin:10px 0 12px;font:700 clamp(19px,3vw,26px)/1.3 var(--f-mo);color:#fff}
+.prompt-card p{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
 
-.prompt-dock{
-  width:100%;max-width:560px;background:var(--surface);border:1px solid var(--border);
-  border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;
+/* CENTER REVEAL CARD (WAITING POINT AFTER ANSWERING) */
+.reveal-card{
+  position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);
+  width:min(500px,calc(100% - 32px));background:var(--surface);border:2px solid var(--cyan);
+  padding:24px;text-align:center;pointer-events:auto;display:none;flex-direction:column;gap:10px;
 }
-.prompt-cat{font:400 11px 'Bungee',cursive;letter-spacing:.12em;color:var(--gold)}
-.prompt-q{font-size:22px;font-weight:800;line-height:1.22}
+.reveal-card.show{display:flex}
+.rev-tier{font:700 clamp(20px,4vw,28px) var(--f-px);letter-spacing:.06em}
+.rev-ans{font:700 20px var(--f-mo);color:#fff}
+.rev-pts{font:700 14px var(--f-mo);letter-spacing:.08em}
+.rev-sub{font-size:12px;color:var(--dim)}
+.rev-next{
+  margin-top:8px;height:48px;background:#101930;border:2px solid var(--cyan);
+  font:700 14px var(--f-mo);letter-spacing:.18em;color:#fff;text-transform:uppercase;
+}
+.rev-next:hover{background:#182647}
+
+/* BOTTOM INPUT DOCK (EXACT KRILLION.IO) */
+.dock{
+  position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  width:min(600px,calc(100% - 32px));display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;
+  pointer-events:auto;
+}
+.dock.off{display:none}
+.timer-box{
+  width:54px;height:48px;background:var(--surface);border:2px solid var(--cyan);
+  display:grid;place-items:center;font:700 18px var(--f-mo);color:var(--cyan);
+}
+.timer-box.urgent{border-color:var(--bad);color:var(--bad)}
+.ans-input{
+  width:100%;height:48px;background:var(--surface);border:2px solid var(--cyan);
+  padding:0 14px;font:600 16px var(--f-mo);color:#fff;outline:none;
+}
+.ans-input:focus{background:#0f172e}
+.ans-input.shake{animation:iShake .28s}
+@keyframes iShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.launch-btn{
+  height:48px;padding:0 20px;background:#9f2d4f;border:2px solid var(--pink);
+  font:700 14px var(--f-px);letter-spacing:.08em;color:#fff;
+}
+.launch-btn:hover{background:#b8355c}
+
+.dock-status{
+  position:fixed;left:50%;bottom:74px;transform:translateX(-50%);
+  width:min(600px,calc(100% - 32px));display:flex;justify-content:space-between;align-items:center;gap:10px;
+  pointer-events:auto;
+}
+.msg-line{font-size:12px;font-weight:700;color:var(--bad)}
+.skip-btn{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.skip-btn:hover{color:#fff}
+
 .fuzzy-bar{
-  display:none;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:13px;
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+  width:min(600px,calc(100% - 32px));background:var(--panel);border:1px solid var(--gold);
+  padding:8px 12px;display:none;align-items:center;justify-content:space-between;gap:8px;font-size:12px;pointer-events:auto;
 }
 .fuzzy-bar.show{display:flex}
-.ans-row{display:flex;gap:8px}
-.ans-input{
-  flex:1;height:52px;background:var(--bg);border:2px solid var(--border-hi);border-radius:12px;
-  padding:0 14px;font-size:18px;font-weight:600;outline:none;
-}
-.ans-input:focus{border-color:var(--gold)}
-.ans-input.shake{animation:inputShake .3s}
-@keyframes inputShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
-.btn-launch{
-  height:52px;padding:0 20px;border-radius:12px;background:var(--gold);color:#141005;
-  font:400 16px 'Bungee',cursive;box-shadow:0 4px 0 var(--gold-sh);
-}
-.btn-launch:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-sh)}
-.btn-skip{font-size:12px;color:var(--dim);font-weight:700}
-.btn-skip:hover{color:var(--ink)}
-.msg-line{font-size:13px;font-weight:700;min-height:18px;color:var(--bad)}
 
-/* ====== FULL-SCREEN PAGES (RESULTS & HOT ROCKET, LIKE OG) ====== */
+/* FULL-SCREEN PAGES (RESULTS & HOT ROCKET) */
 .full-page{
-  position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;
-  display:none;flex-direction:column;
+  position:fixed;inset:0;z-index:25;background:var(--bg);overflow-y:auto;display:none;flex-direction:column;
 }
 .full-page.active{display:flex}
 .page-bar{
   position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
-  padding:max(12px,env(safe-area-inset-top,0px)) 16px 12px;
-  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 16px;height:50px;background:var(--surface);border-bottom:1px solid var(--border);
 }
-.page-bar h2{font:400 16px 'Bungee',cursive;letter-spacing:.08em}
-.page-body{width:100%;max-width:680px;margin:0 auto;padding:18px 16px 44px;display:flex;flex-direction:column;gap:14px}
+.page-bar h2{font:700 14px var(--f-px);letter-spacing:.1em;color:var(--cyan)}
+.page-body{width:100%;max-width:660px;margin:0 auto;padding:18px 16px 44px;display:flex;flex-direction:column;gap:14px}
 
-.card-box{
-  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;
-  display:flex;flex-direction:column;gap:12px;
-}
-.res-score{font:400 clamp(44px,10vw,72px)/1 'Bungee',cursive;color:var(--gold)}
-.res-alt{font:400 16px 'Bungee',cursive;color:var(--t2)}
+.card-box{background:var(--surface);border:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:12px}
+.res-score{font:700 clamp(38px,9vw,60px)/1 var(--f-px);color:var(--cyan)}
+.res-alt{font:700 14px var(--f-mo);color:var(--pink);letter-spacing:.08em}
 
-.bd-item{
-  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;
-  display:flex;flex-direction:column;gap:8px;
-}
-.bd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px}
-.bd-samples{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
-.bd-chip{padding:3px 9px;border-radius:999px;background:var(--surface);border:1px solid var(--border-hi);font-weight:700}
+.bd-item{background:var(--panel);border:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px}
+.bd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:13px}
+.bd-samples{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.bd-chip{padding:2px 8px;background:var(--surface);border:1px solid var(--border);font-weight:700}
 
-/* HOT ROCKET MULTIPLAYER */
+/* HOT ROCKET */
 .room-code-badge{
-  font:400 32px/1 'Bungee',cursive;letter-spacing:.2em;color:var(--gold);
-  background:var(--bg);border:2px dashed var(--gold);padding:12px 20px;border-radius:12px;cursor:pointer;text-align:center;
+  font:700 26px/1 var(--f-px);letter-spacing:.18em;color:var(--cyan);
+  background:var(--bg);border:1px dashed var(--cyan);padding:10px 16px;cursor:pointer;text-align:center;
 }
 .arena-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
 .pilot-pad{
-  position:relative;background:var(--panel);border:2px solid var(--border);
-  border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  position:relative;background:var(--panel);border:1px solid var(--border);
+  padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
 }
-.pilot-pad.holding{border-color:var(--t1);background:#261816}
+.pilot-pad.holding{border:2px solid var(--pink);background:#261220}
 .pilot-pad.dead{opacity:.4}
 .hot-badge{
-  position:absolute;top:-10px;right:8px;background:var(--t1);color:#090910;
-  font:400 10px 'Bungee',cursive;padding:3px 8px;border-radius:6px;
+  position:absolute;top:0;right:0;background:var(--pink);color:#fff;
+  font:700 9px var(--f-px);padding:2px 6px;
 }
 .typing-bubble{
-  min-height:22px;font-size:12px;font-weight:700;color:var(--t2);background:var(--bg);
-  border:1px solid var(--border);padding:2px 10px;border-radius:999px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  min-height:20px;font-size:11px;font-weight:700;color:var(--cyan);background:var(--bg);
+  border:1px solid var(--border);padding:2px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .used-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:70px;overflow-y:auto}
-.used-chips span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--border)}
+.used-chips span{font-size:11px;font-weight:700;padding:2px 8px;background:var(--panel);border:1px solid var(--border)}
 
-/* ====== MODALS ====== */
+/* MODALS */
 .modal-bg{
-  position:fixed;inset:0;z-index:50;background:rgba(4,4,8,.84);
+  position:fixed;inset:0;z-index:50;background:rgba(4,6,14,.86);
   display:none;align-items:center;justify-content:center;padding:16px;
 }
 .modal-bg.open{display:flex}
 .modal{
   width:100%;max-width:540px;max-height:88vh;overflow-y:auto;background:var(--surface);
-  border:1px solid var(--border-hi);border-radius:16px;padding:20px;
-  display:flex;flex-direction:column;gap:14px;
+  border:2px solid var(--border);padding:18px;display:flex;flex-direction:column;gap:14px;
 }
-.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.modal-head h2{font:400 18px 'Bungee',cursive;letter-spacing:.04em;color:var(--gold)}
-.close-x{width:34px;height:34px;border-radius:8px;background:var(--panel);border:1px solid var(--border);font-size:18px;font-weight:800}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding-bottom:10px}
+.modal-head h2{font:700 15px var(--f-px);letter-spacing:.08em;color:var(--cyan)}
+.close-x{width:30px;height:30px;background:var(--panel);border:1px solid var(--border);font-size:16px;font-weight:800}
 
-/* AVATAR PICKER (BLOOKET / QUIZIZZ STYLE, FLAT) */
+/* AVATAR PICKER */
 .av-preview-wrap{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  background:var(--panel);border:1px solid var(--border-hi);border-radius:14px;padding:12px 16px;
+  background:var(--bg);border:1px solid var(--border);padding:12px 16px;
 }
-.av-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.av-tabs{display:flex;gap:6px;overflow-x:auto}
 .av-tab{
-  padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap;
+  padding:6px 11px;font-size:11px;font-weight:700;white-space:nowrap;text-transform:uppercase;
   background:var(--panel);border:1px solid var(--border);color:var(--dim);
 }
-.av-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
-.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:230px;overflow-y:auto}
-.av-opt{
-  background:var(--panel);border:1px solid var(--border);border-radius:10px;
-  padding:10px 6px;font-size:12px;font-weight:700;text-align:center;
-}
-.av-opt:hover{border-color:var(--border-hi);background:var(--panel-hi)}
-.av-opt.sel{border-color:var(--gold);background:#262115;color:var(--gold)}
+.av-tab.active{background:var(--cyan);border-color:var(--cyan);color:#060812}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;max-height:220px;overflow-y:auto}
+.av-opt{background:var(--panel);border:1px solid var(--border);padding:8px 6px;font-size:11px;font-weight:700;text-align:center}
+.av-opt:hover{border-color:var(--cyan)}
+.av-opt.sel{border-color:var(--pink);background:#241326;color:#fff}
 .swatch-row{display:flex;flex-wrap:wrap;gap:8px}
-.swatch{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
-.swatch.sel{border-color:#fff;transform:scale(1.12)}
+.swatch{width:28px;height:28px;border:2px solid var(--border);cursor:pointer}
+.swatch.sel{border-color:#fff}
 
 /* BUTTONS & INPUTS */
 .btn-sm{
-  background:var(--panel);border:1px solid var(--border-hi);padding:8px 13px;border-radius:10px;font-size:13px;font-weight:700;
+  background:var(--panel);border:1px solid var(--border);padding:7px 12px;
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
 }
-.btn-sm:hover{background:var(--panel-hi)}
-.btn-sm.pri{background:var(--gold);border-color:var(--gold);color:#141005}
-.btn-sm.blu{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn-sm.ok{background:var(--ok);border-color:var(--ok);color:#051a0d}
+.btn-sm:hover{border-color:var(--cyan)}
+.btn-sm.pri{background:var(--cyan);border-color:var(--cyan);color:#060812}
+.btn-sm.pink{background:#9f2d4f;border-color:var(--pink);color:#fff}
+.btn-sm.ok{background:var(--ok);border-color:var(--ok);color:#060812}
 .btn-sm.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .field{
-  width:100%;height:44px;background:var(--bg);border:1px solid var(--border-hi);border-radius:10px;
-  padding:0 12px;font-size:14px;outline:none;
+  width:100%;height:42px;background:var(--bg);border:1px solid var(--border);
+  padding:0 12px;font-size:13px;outline:none;
 }
 textarea.field{height:auto;padding:10px 12px}
-.field:focus{border-color:var(--gold)}
+.field:focus{border-color:var(--cyan)}
 .row-item{
   display:flex;align-items:center;gap:10px;background:var(--panel);
-  border:1px solid var(--border);border-radius:12px;padding:10px 12px;
+  border:1px solid var(--border);padding:10px 12px;
 }
+.pilot-strip{
+  display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);padding:8px 10px;
+}
+.pilot-ava{width:42px;height:46px;background:var(--panel);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;flex:none}
 .toast{
-  position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);z-index:95;
-  background:var(--panel-hi);border:1px solid var(--gold);color:var(--ink);padding:10px 18px;border-radius:10px;
-  font-size:13px;font-weight:700;transition:transform .22s;
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);z-index:95;
+  background:var(--panel-hi);border:1px solid var(--cyan);color:#fff;padding:9px 16px;
+  font-size:12px;font-weight:700;transition:transform .2s;
 }
 .toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  .hud-bar{grid-template-columns:92px 1fr 92px;width:calc(100% - 92px)}
+  .pips i{width:10px;height:10px}
+  .pad-deck,.gantry,#tower,#flagpole,#rocketWrap{transform:scale(.85);transform-origin:bottom center}
+}
 </style>
 </head>
-<body>
+<body class="on-home">
 
+<div id="scanlines"></div>
 <div id="broadcastBar"></div>
 <canvas id="fxCanvas"></canvas>
 
-<!-- ATMOSPHERIC ASCENT WORLD (FLAT SPACE BANDS) -->
+<!-- SPACE WORLD -->
 <div id="world">
   <div id="sky">
-    <!-- Solid color altitude bands: deep blue -> dark indigo -> midnight purple -> obsidian black -->
-    <div class="zone-band" style="bottom:0;height:900px;background:#132347"></div>
-    <div class="zone-band" style="bottom:900px;height:1100px;background:#101a38"></div>
-    <div class="zone-band" style="bottom:2000px;height:1300px;background:#11132b"></div>
-    <div class="zone-band" style="bottom:3300px;height:1500px;background:#120d24"></div>
-    <div class="zone-band" style="bottom:4800px;height:1600px;background:#07070d"></div>
+    <!-- Solid flat space bands (deep blue -> indigo -> dark purple -> void black) -->
+    <div class="zone-band" style="bottom:0;height:1100px;background:#0e1d3d"></div>
+    <div class="zone-band" style="bottom:1100px;height:1200px;background:#0b1530"></div>
+    <div class="zone-band" style="bottom:2300px;height:1300px;background:#0f1029"></div>
+    <div class="zone-band" style="bottom:3600px;height:1400px;background:#130c24"></div>
+    <div class="zone-band" style="bottom:5000px;height:1600px;background:#060812"></div>
 
     <div id="spaceDecor"></div>
-    <div id="altLines"></div>
+    <div id="ruler"></div>
 
-    <!-- ROCKET & SOLID FIRE SPRITE -->
+    <!-- PIXEL ROCKET & FLAME -->
     <div id="rocketWrap" class="idle">
-      <svg id="rocket" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <clipPath id="portClip"><circle cx="60" cy="84" r="18"/></clipPath>
-        </defs>
-        <!-- Delta Fins -->
-        <path d="M34 114 L8 156 L36 148 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
-        <path d="M86 114 L112 156 L84 148 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
-        <!-- RCS Thrusters -->
-        <rect x="26" y="72" width="6" height="12" rx="2" fill="#475569"/>
-        <rect x="88" y="72" width="6" height="12" rx="2" fill="#475569"/>
-        <!-- Hull (Flat Two-Tone Shading) -->
-        <path d="M60 12 C84 36 88 70 86 146 L34 146 C32 70 36 36 60 12 Z" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-        <path d="M60 12 C74 36 77 70 76 146 L86 146 C88 70 84 36 60 12 Z" fill="#cbd5e1"/>
-        <!-- Nose Cone -->
-        <path d="M60 12 C74 26 81 42 84 54 L36 54 C39 42 46 26 60 12 Z" fill="#ef4444"/>
-        <rect x="35" y="52" width="50" height="6" fill="#f5b82e"/>
-        <rect x="34" y="132" width="52" height="8" fill="#1e293b"/>
-        <!-- Porthole Window -->
-        <circle cx="60" cy="84" r="21" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
-        <circle cx="60" cy="84" r="18" fill="#0c0d16"/>
-        <g id="rocketPilotSlot" clip-path="url(#portClip)"></g>
-        <!-- Center Fin & Nozzle -->
-        <path d="M57 122 L63 122 L64 152 L56 152 Z" fill="#b91c1c"/>
-        <path d="M44 146 L76 146 L82 164 L38 164 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
-        <ellipse cx="60" cy="164" rx="21" ry="4" fill="#0f172a"/>
+      <svg id="rocket" viewBox="0 0 36 54" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <!-- Nose -->
+        <rect x="16" y="2" width="4" height="4" fill="#f43f7f"/>
+        <rect x="14" y="6" width="8" height="4" fill="#f43f7f"/>
+        <rect x="12" y="10" width="12" height="4" fill="#f43f7f"/>
+        <!-- Body -->
+        <rect x="10" y="14" width="16" height="24" fill="#e2e8f0"/>
+        <rect x="22" y="14" width="4" height="24" fill="#94a3b8"/>
+        <rect x="10" y="14" width="16" height="2" fill="#38bdf8"/>
+        <!-- Porthole -->
+        <rect x="14" y="20" width="8" height="8" fill="#1e293b"/>
+        <rect x="15" y="21" width="6" height="6" fill="#38bdf8"/>
+        <rect x="16" y="22" width="2" height="2" fill="#fff"/>
+        <!-- Fins -->
+        <rect x="6" y="28" width="4" height="10" fill="#f43f7f"/>
+        <rect x="4" y="34" width="4" height="8" fill="#be185d"/>
+        <rect x="26" y="28" width="4" height="10" fill="#f43f7f"/>
+        <rect x="28" y="34" width="4" height="8" fill="#be185d"/>
+        <!-- Thruster -->
+        <rect x="12" y="38" width="12" height="4" fill="#334155"/>
+        <rect x="10" y="42" width="16" height="4" fill="#1e293b"/>
       </svg>
-      <!-- Solid Multi-Layer Flame Sprite -->
-      <svg id="flame" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 4 Q40 122 68 4 Q40 24 12 4 Z" fill="#f97316"/>
-        <path d="M20 4 Q40 94 60 4 Q40 18 20 4 Z" fill="#f5b82e"/>
-        <path d="M29 4 Q40 62 51 4 Q40 14 29 4 Z" fill="#fef08a"/>
+      <svg id="flame" viewBox="0 0 24 40" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect x="6" y="0" width="12" height="12" fill="#f97316"/>
+        <rect x="8" y="12" width="8" height="12" fill="#f97316"/>
+        <rect x="10" y="24" width="4" height="10" fill="#f97316"/>
+        <rect x="8" y="0" width="8" height="10" fill="#f5b82e"/>
+        <rect x="10" y="10" width="4" height="10" fill="#f5b82e"/>
+        <rect x="10" y="0" width="4" height="8" fill="#fef08a"/>
       </svg>
     </div>
 
-    <!-- LAUNCHPAD -->
-    <div class="launchpad">
+    <!-- LAUNCHPAD ON HORIZON -->
+    <div class="pad-group">
       <div id="tower" title="Launch Control Tower">
         <div id="towerClock">12:00</div>
         <div class="tower-win"></div>
       </div>
       <div class="gantry"><div class="gantry-arm"></div></div>
       <div class="pad-deck"><div class="pad-stripes"></div></div>
-      <div id="flagpole" title="Launchpad Flag">
+      <div id="flagpole" title="Reset Local Daily">
         <div class="pole"></div>
         <div class="flag"></div>
       </div>
-      <div class="ground"></div>
     </div>
+    <div class="horizon-floor"></div>
   </div>
 </div>
 
-<!-- FOREGROUND UI -->
+<!-- CORNER BUTTONS -->
+<div class="corner-l">
+  <button class="sq-btn" id="btnHomeLogo" title="Home" aria-label="Home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+</div>
+<div class="corner-r">
+  <button class="sq-btn" id="btnMute" title="Toggle Sound" aria-label="Sound">
+    <svg id="icoVol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path id="icoWaves" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>
+  </button>
+  <button class="sq-btn" id="btnSuggest" title="Suggest a Prompt" aria-label="Suggest">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+  </button>
+  <button class="sq-btn" id="btnHomeAvatar" title="Customize Pilot" aria-label="Customize Pilot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+  </button>
+</div>
+
+<!-- UI LAYER -->
 <div id="ui">
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="brand" id="btnHomeLogo">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5b82e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
-      <h1>ROKILLION</h1>
-    </div>
-    <div class="top-actions">
-      <button class="top-btn" id="btnLB">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#f5b82e" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>
-        <span>Board</span>
-      </button>
-      <button class="top-btn" id="btnSuggest" title="Suggest a prompt">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-        <span>Suggest</span>
-      </button>
-      <button class="top-btn" id="btnMute" aria-label="Mute">🔊</button>
-    </div>
-  </div>
-
-  <!-- HOME SCREEN (OPEN SPACE + OG-STYLE CONTROLS) -->
+  <!-- HOME SCREEN (KRILLION.IO SPLIT) -->
   <section id="scrHome" class="screen active">
-    <div class="title-head">
-      <div class="title-logo">ROKILLION</div>
-      <div class="title-sub">THE DAILY LAUNCH</div>
-      <div class="title-meta">7 prompts · 25 seconds each · rarer answers fly higher</div>
+    <div class="home-sky">
+      <div class="k-logo">ROKILLION</div>
+      <div class="k-sub">THE DAILY LAUNCH</div>
+      <div class="k-meta">7 prompts · 25 seconds each · rarer answers fly higher</div>
     </div>
 
-    <div class="title-controls">
-      <div id="setupBanner" class="setup-warn" style="display:none">
-        <span>Connect Supabase to load prompts &amp; multiplayer.</span>
-        <button class="btn-sm pri" id="btnOpenCfg">Setup</button>
-      </div>
-
-      <button class="big-btn gold" id="btnDaily">▲ DAILY LAUNCH ▲</button>
-      <button class="big-btn dark" id="btnEndless">ENDLESS FLIGHT ∞</button>
-      <button class="big-btn purple" id="btnHotRocket">HOT ROCKET <small>MULTIPLAYER</small></button>
-
-      <div class="nav3">
-        <button class="nav-tile" id="btnLB2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>
-          Leaderboard
-        </button>
-        <button class="nav-tile" id="btnArchive">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>
-          Archive
-        </button>
-        <button class="nav-tile" id="btnHomeAvatar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
-          Pilot
-        </button>
-      </div>
-
-      <div class="pilot-bar">
-        <div class="pilot-ava" id="homePilotSvg"></div>
-        <div class="pilot-info">
-          <small>Active Pilot · No Account Needed</small>
-          <b id="homePilotName">Anonymous Pilot</b>
+    <div class="home-deck">
+      <div class="deck-inner">
+        <div id="homeErr" class="err-banner">
+          <span id="homeErrTxt"></span>
+          <button class="btn-sm pri" id="btnOpenCfg">Setup</button>
         </div>
-        <button class="btn-sm blu" id="btnHomeAvatar2">Customize</button>
+
+        <div class="deck-links">
+          <button id="btnHow">▸ HOW TO PLAY</button>
+          <button id="btnPilotLink">PILOT: <span id="homePilotName">Anonymous</span></button>
+        </div>
+        <div class="howto-box" id="howBox" hidden>
+          <ol>
+            <li>Answer 7 prompts in 25 seconds each. Rarer answers launch your rocket higher.</li>
+            <li>Tiers: Troposphere (10) · Stratosphere (30) · Mesosphere (60) · Thermosphere (85) · One in a Rokillion (100).</li>
+            <li>After each answer, review your altitude and press Enter or Continue for the next prompt.</li>
+          </ol>
+        </div>
+
+        <button class="party-btn" id="btnHotRocket">
+          <span class="party-tag">MULTIPLAYER</span>
+          <span>HOT ROCKET</span>
+          <span class="party-sub">2–6 PILOTS</span>
+        </button>
+
+        <button class="begin-btn" id="btnDaily">▲ BEGIN LAUNCH ▲</button>
+
+        <div class="deck-foot">
+          <span id="footStatus">DAILY LAUNCH · NO ACCOUNT NEEDED</span>
+          <div class="foot-btns">
+            <button class="foot-btn" id="btnLB">LEADERBOARD</button>
+            <button class="foot-btn" id="btnArchive">ARCHIVE</button>
+            <button class="foot-btn" id="btnEndless">ENDLESS ∞</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- GAMEPLAY SCREEN -->
   <section id="scrPlay" class="screen">
-    <div class="hud-top">
-      <div class="hud-stat">
-        <span class="hud-lbl" id="hudMode">DAILY</span>
-        <span class="hud-val" id="hudStep">1 / 7</span>
+    <div class="hud-bar">
+      <div class="hud-box"><small>ALTITUDE</small><b id="hudAlt">0m</b></div>
+      <div class="pips-wrap">
+        <div class="pips" id="pips"></div>
+        <div class="pips-lbl" id="hudStep">PROMPT 1 OF 7</div>
       </div>
-      <div class="timer-ring" id="hudTimer">25</div>
-      <div class="hud-stat right">
-        <span class="hud-lbl" id="hudAlt">0m</span>
-        <span class="hud-val" id="hudScore">0 pts</span>
+      <div class="hud-box r"><small>SCORE</small><b id="hudScore">0</b></div>
+    </div>
+
+    <div class="prompt-card" id="promptCard">
+      <small id="playCat">PROMPT 1 OF 7</small>
+      <h2 id="playQ">Loading...</h2>
+      <p>▲ rarer answers fly higher ▲</p>
+    </div>
+
+    <!-- WAITING REVEAL CARD AFTER EACH ANSWER -->
+    <div class="reveal-card" id="revealCard">
+      <div class="rev-tier" id="revTier">ONE IN A ROKILLION</div>
+      <div class="rev-ans" id="revAns">"Answer"</div>
+      <div class="rev-pts" id="revPts">+100 PTS · +1,000m</div>
+      <div class="rev-sub" id="revSub">Deep space telemetry locked.</div>
+      <button class="rev-next" id="btnRevNext">LAUNCH HIGHER ▲</button>
+    </div>
+
+    <div class="fuzzy-bar" id="fuzzyBar">
+      <span>Did you mean <strong id="fuzzyWord"></strong>?</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn-sm ok" id="btnFuzzyYes">Confirm</button>
+        <button class="btn-sm" id="btnFuzzyNo">Edit</button>
       </div>
     </div>
 
-    <div class="callout" id="callout">
-      <div class="ctier" id="calloutTier">ONE IN A ROKILLION</div>
-      <div class="csub" id="calloutSub">+100 pts · +1,000m</div>
+    <div class="dock-status" id="dockStatus">
+      <div class="msg-line" id="playMsg"></div>
+      <button class="skip-btn" id="btnSkip">SKIP PROMPT →</button>
     </div>
 
-    <div class="prompt-dock">
-      <div class="prompt-cat" id="playCat">MISSION PROMPT</div>
-      <div class="prompt-q" id="playQ">Loading...</div>
-      <div class="fuzzy-bar" id="fuzzyBar">
-        <span>Did you mean <strong id="fuzzyWord"></strong>?</span>
-        <div style="display:flex;gap:6px">
-          <button class="btn-sm ok" id="btnFuzzyYes">Confirm</button>
-          <button class="btn-sm" id="btnFuzzyNo">Edit</button>
-        </div>
-      </div>
-      <div class="ans-row">
-        <input id="ansInput" class="ans-input" type="text" placeholder="Type one answer..." autocomplete="off" spellcheck="false">
-        <button class="btn-launch" id="btnSubmitAns">LAUNCH</button>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div class="msg-line" id="playMsg"></div>
-        <button class="btn-skip" id="btnSkip">Skip Prompt →</button>
-      </div>
+    <div class="dock" id="playDock">
+      <div class="timer-box" id="hudTimer">25</div>
+      <input id="ansInput" class="ans-input" type="text" placeholder="type one answer..." autocomplete="off" spellcheck="false">
+      <button class="launch-btn" id="btnSubmitAns">LAUNCH</button>
     </div>
   </section>
 </div>
 
-<!-- RESULTS FULL PAGE -->
+<!-- RESULTS PAGE -->
 <section id="scrResult" class="full-page">
   <div class="page-bar">
     <button class="btn-sm" id="btnBackHome">‹ Launchpad</button>
@@ -584,86 +622,84 @@ textarea.field{height:auto;padding:10px 12px}
   <div class="page-body">
     <div class="card-box">
       <div class="res-score" id="resScore">0 PTS</div>
-      <div class="res-alt" id="resAlt">MAX ALTITUDE: 0m</div>
+      <div class="res-alt" id="resAlt">MAX ALTITUDE: 0M</div>
     </div>
 
     <div class="card-box" id="postScoreBox" style="display:none">
-      <div style="font-size:14px;font-weight:700">Post to Today's Leaderboard (No account required)</div>
+      <div style="font-size:13px;font-weight:700">Post to Today's Leaderboard (No account required)</div>
       <div style="display:flex;gap:8px">
         <input id="nickDaily" class="field" maxlength="16" placeholder="Pilot nickname (3–16 chars)">
         <button class="btn-sm pri" id="btnPostScore" style="white-space:nowrap">Post Score</button>
       </div>
-      <div id="postStatus" style="font-size:13px;color:var(--t2);font-weight:600"></div>
+      <div id="postStatus" style="font-size:12px;color:var(--cyan);font-weight:700"></div>
     </div>
 
     <div id="resBreakdown" style="display:flex;flex-direction:column;gap:8px"></div>
 
     <div style="display:flex;gap:10px">
-      <button class="big-btn gold" id="btnPlayAgain" style="flex:2">FLY AGAIN ∞</button>
-      <button class="big-btn dark" id="btnShareRes" style="flex:1">COPY</button>
+      <button class="begin-btn" id="btnPlayAgain" style="flex:2;height:48px">FLY AGAIN ∞</button>
+      <button class="btn-sm" id="btnShareRes" style="flex:1">COPY LOG</button>
     </div>
   </div>
 </section>
 
-<!-- HOT ROCKET MULTIPLAYER FULL PAGE -->
+<!-- HOT ROCKET MULTIPLAYER PAGE -->
 <section id="scrParty" class="full-page">
   <div class="page-bar">
     <button class="btn-sm" id="btnPartyHome">‹ Back</button>
     <h2>HOT ROCKET</h2>
   </div>
   <div class="page-body">
-    <!-- ENTRY VIEW -->
     <div id="partyEntry" class="card-box">
-      <div class="pilot-bar">
+      <div class="pilot-strip">
         <div class="pilot-ava" id="partyEntryAvatar"></div>
         <div style="flex:1">
           <input id="nickParty" class="field" maxlength="16" placeholder="Pilot Nickname (3–16 chars)">
         </div>
-        <button class="btn-sm blu" id="btnPartyEntryCustomize">Customize</button>
+        <button class="btn-sm pri" id="btnPartyEntryCustomize">Edit Pilot</button>
       </div>
-      <button class="big-btn gold" id="btnPartyQuick">QUICK PLAY (PUBLIC)</button>
-      <button class="big-btn dark" id="btnPartyCreate">HOST PRIVATE ROOM</button>
+      <button class="begin-btn" id="btnPartyQuick" style="height:48px">QUICK PLAY (PUBLIC)</button>
+      <button class="btn-sm" id="btnPartyCreate" style="height:42px">CREATE PRIVATE ROOM</button>
       <div style="display:flex;gap:8px">
         <input id="joinCodeInput" class="field" maxlength="4" placeholder="4-LETTER CODE" style="text-transform:uppercase;letter-spacing:.18em;font-weight:800;text-align:center">
         <button class="btn-sm ok" id="btnPartyJoin" style="padding:0 20px">Join</button>
       </div>
-      <div id="partyEntryErr" style="font-size:13px;color:var(--bad);font-weight:700"></div>
+      <div id="partyEntryErr" style="font-size:12px;color:var(--bad);font-weight:700"></div>
     </div>
 
-    <!-- LOBBY / MATCH VIEW -->
     <div id="partyRoom" style="display:none;flex-direction:column;gap:12px">
       <div class="card-box" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap">
         <div>
-          <div style="font-size:11px;color:var(--dim);font-weight:800" id="roomStatusTag">LOBBY</div>
-          <div style="font-size:15px;font-weight:800" id="roomRoundTag">Waiting for pilots...</div>
+          <div style="font-size:10px;color:var(--dim);font-weight:800" id="roomStatusTag">LOBBY</div>
+          <div style="font-size:14px;font-weight:800" id="roomRoundTag">Waiting for pilots...</div>
         </div>
         <div class="room-code-badge" id="roomCodeDisp" title="Click to copy">----</div>
         <div style="display:flex;gap:8px">
-          <button class="btn-sm blu" id="btnLobbyCustomize">Customize Pilot</button>
+          <button class="btn-sm pri" id="btnLobbyCustomize">Edit Pilot</button>
           <button class="btn-sm bad" id="btnPartyLeave">Leave</button>
         </div>
       </div>
 
-      <div id="partyEventBanner" style="font-size:14px;font-weight:800;color:var(--gold);min-height:20px;text-align:center"></div>
+      <div id="partyEventBanner" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center"></div>
 
-      <div id="partyPromptBox" class="card-box" style="display:none;border-color:var(--t2)">
-        <div style="font:400 11px 'Bungee',cursive;color:var(--t2);letter-spacing:.1em">PASS THE OVERHEATING ROCKET</div>
-        <div id="partyPromptText" style="font-size:20px;font-weight:800"></div>
+      <div id="partyPromptBox" class="card-box" style="display:none;border-color:var(--cyan)">
+        <div style="font:700 10px var(--f-px);color:var(--cyan);letter-spacing:.1em">PASS THE OVERHEATING ROCKET</div>
+        <div id="partyPromptText" style="font-size:18px;font-weight:800"></div>
         <div class="used-chips" id="partyUsedChips"></div>
       </div>
 
       <div class="arena-grid" id="partyGrid"></div>
 
-      <div id="partyTurnBox" class="card-box" style="display:none;border-color:var(--t1)">
-        <div class="ans-row">
+      <div id="partyTurnBox" class="card-box" style="display:none;border-color:var(--pink)">
+        <div style="display:flex;gap:8px">
           <input id="partyAnsInput" class="ans-input" placeholder="YOUR TURN! Type an answer..." autocomplete="off">
-          <button class="btn-launch" id="btnPartySubmit">PASS</button>
+          <button class="launch-btn" id="btnPartySubmit">PASS</button>
         </div>
-        <div id="partyTurnMsg" style="font-size:13px;color:var(--bad);font-weight:700"></div>
+        <div id="partyTurnMsg" style="font-size:12px;color:var(--bad);font-weight:700"></div>
       </div>
 
       <div id="partyHostBar" style="display:none">
-        <button class="big-btn gold" id="btnPartyStart">LAUNCH HOT ROCKET</button>
+        <button class="begin-btn" id="btnPartyStart" style="height:48px">LAUNCH HOT ROCKET</button>
       </div>
     </div>
   </div>
@@ -677,9 +713,9 @@ textarea.field{height:auto;padding:10px 12px}
       <button class="close-x" data-close="modAvatar">×</button>
     </div>
     <div class="av-preview-wrap">
-      <div id="avBigPreview" style="width:120px;height:140px;display:grid;place-items:center"></div>
+      <div id="avBigPreview" style="width:116px;height:136px;display:grid;place-items:center"></div>
       <div style="flex:1;display:flex;flex-direction:column;gap:8px">
-        <div style="font-size:13px;color:var(--dim)">100% Free · Live-synced in Hot Rocket lobbies &amp; Leaderboards</div>
+        <div style="font-size:12px;color:var(--dim)">Free · Live-synced in Hot Rocket &amp; Leaderboard</div>
         <button class="btn-sm" id="btnAvRandom">Randomize</button>
         <button class="btn-sm pri" data-close="modAvatar">Done</button>
       </div>
@@ -696,7 +732,7 @@ textarea.field{height:auto;padding:10px 12px}
       <h2>DAILY LEADERBOARD</h2>
       <button class="close-x" data-close="modLB">×</button>
     </div>
-    <div id="lbMeta" style="font-size:13px;color:var(--dim)"></div>
+    <div id="lbMeta" style="font-size:12px;color:var(--dim)"></div>
     <div id="lbList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
@@ -708,7 +744,7 @@ textarea.field{height:auto;padding:10px 12px}
       <h2>FLIGHT ARCHIVE</h2>
       <button class="close-x" data-close="modArchive">×</button>
     </div>
-    <div style="font-size:13px;color:var(--dim)">Replay past daily flights anytime (does not affect today's leaderboard).</div>
+    <div style="font-size:12px;color:var(--dim)">Replay past daily flights anytime.</div>
     <div id="archiveList" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
@@ -733,14 +769,13 @@ textarea.field{height:auto;padding:10px 12px}
       <h2>SUPABASE CONNECTION</h2>
       <button class="close-x" data-close="modCfg">×</button>
     </div>
-    <div style="font-size:13px;color:var(--dim)">Paste your Supabase Project URL and Publishable/Anon Key.</div>
     <input id="cfgUrl" class="field" placeholder="https://YOUR-PROJECT.supabase.co">
     <input id="cfgKey" class="field" placeholder="sb_publishable_...">
     <button class="btn-sm pri" id="btnSaveCfg">Save &amp; Connect</button>
   </div>
 </div>
 
-<!-- ADMIN DOSSIER MODAL (5 TAPS ON CONTROL TOWER CLOCK) -->
+<!-- ADMIN MODAL (5 TAPS ON TOWER CLOCK) -->
 <div class="modal-bg" id="modAdmin">
   <div class="modal" style="max-width:640px">
     <div class="modal-head">
@@ -769,31 +804,37 @@ textarea.field{height:auto;padding:10px 12px}
 
 <script>
 (() => {
-  /* ====== CONFIG (Paste your Supabase URL & Key here for GitHub Pages) ====== */
+  /* SUPABASE CONFIG */
   const DEFAULT_SB_URL = 'https://hmpqhwwvrquqzojdyvil.supabase.co';
   const DEFAULT_SB_KEY = 'sb_publishable_5MJ3u7K7gpuPyGAHreFP0w_yZHh2svY';
 
-  const getSB = () => ({
-    url: (localStorage.getItem('rk_sb_url') || DEFAULT_SB_URL).replace(/\/+$/, ''),
-    key: localStorage.getItem('rk_sb_key') || DEFAULT_SB_KEY
-  });
+  const getSB = () => {
+    const u = (localStorage.getItem('rk_sb_url') || '').trim();
+    const k = (localStorage.getItem('rk_sb_key') || '').trim();
+    return {
+      url: (u.startsWith('http') ? u : DEFAULT_SB_URL).replace(/\/+$/, ''),
+      key: k || DEFAULT_SB_KEY
+    };
+  };
 
   async function rpc(fn, params = {}) {
     const { url, key } = getSB();
     if (!url || !key) throw new Error('Supabase not configured');
+    const headers = { 'Content-Type': 'application/json', 'apikey': key };
+    if (key.startsWith('eyJ')) headers['Authorization'] = `Bearer ${key}`;
     const r = await fetch(`${url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': key, 'Authorization': `Bearer ${key}` },
+      headers,
       body: JSON.stringify(params)
     });
     const txt = await r.text();
     let data = null;
     try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
-    if (!r.ok) throw new Error((data && (data.message || data.error)) || `RPC ${fn} failed (${r.status})`);
+    if (!r.ok) throw new Error((data && (data.message || data.error || data.hint)) || `RPC ${fn} failed (${r.status})`);
     return data;
   }
 
-  /* ====== VISITOR ID & NICKNAME ====== */
+  /* VISITOR & NICKNAME */
   let VISITOR = localStorage.getItem('rk_visitor');
   if (!VISITOR) {
     VISITOR = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -802,16 +843,16 @@ textarea.field{height:auto;padding:10px 12px}
   const getNick = () => localStorage.getItem('rk_nick') || '';
   const setNick = (n) => localStorage.setItem('rk_nick', (n || '').trim().slice(0, 16));
 
-  /* ====== TIERS ====== */
+  /* TIERS */
   const TIERS = [
-    { name: 'TROPOSPHERE', pts: 10, alt: 100, color: '#94a3b8' },
-    { name: 'STRATOSPHERE', pts: 30, alt: 300, color: '#f97316' },
-    { name: 'MESOSPHERE', pts: 60, alt: 600, color: '#38bdf8' },
-    { name: 'THERMOSPHERE', pts: 85, alt: 850, color: '#f5b82e' },
-    { name: 'ONE IN A ROKILLION', pts: 100, alt: 1000, color: '#e879f9' }
+    { name: 'TROPOSPHERE', pts: 10, alt: 100, color: '#94a3b8', line: 'Common launch. Most pilots stop here.' },
+    { name: 'STRATOSPHERE', pts: 30, alt: 300, color: '#f97316', line: 'Clearing the lower atmosphere.' },
+    { name: 'MESOSPHERE', pts: 60, alt: 600, color: '#38bdf8', line: 'Solid burn. Well above the crowd.' },
+    { name: 'THERMOSPHERE', pts: 85, alt: 850, color: '#f5b82e', line: 'Rare orbital find. Few reach this high.' },
+    { name: 'ONE IN A ROKILLION', pts: 100, alt: 1000, color: '#e879f9', line: 'Deep space legend. Almost nobody hits this.' }
   ];
 
-  /* ====== WEB AUDIO SYNTH ====== */
+  /* SYNTH AUDIO */
   let actx = null;
   let muted = localStorage.getItem('rk_mute') === '1';
   const ensureAudio = () => {
@@ -840,14 +881,6 @@ textarea.field{height:auto;padding:10px 12px}
       this.tone(base, .18, 'triangle', .16);
       setTimeout(() => this.tone(base * 1.25, .22, 'triangle', .14), 75);
       if (tier >= 3) setTimeout(() => this.tone(base * 1.5, .32, 'sine', .16), 150);
-      const c = ensureAudio(); if (!c) return;
-      const buf = c.createBuffer(1, c.sampleRate * .35, c.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 320 + tier * 180;
-      g.gain.value = .12 + tier * .02;
-      src.connect(f); f.connect(g); g.connect(c.destination); src.start();
     },
     boom() {
       this.tone(120, .45, 'sawtooth', .2, 32);
@@ -855,12 +888,12 @@ textarea.field{height:auto;padding:10px 12px}
     }
   };
 
-  /* ====== AVATAR CATALOG & FLAT SVG RENDERER ====== */
+  /* AVATAR CATALOG */
   const AV_CAT = {
     body: ['Classic', 'Slim', 'Athletic', 'Astronaut Suit', 'Robot', 'Bulldog Mascot'],
     skin: ['#fde2c8', '#f5c79e', '#e0a578', '#c68652', '#9e6238', '#704224', '#8ce0b8', '#9ec5ff'],
     hair: ['Short', 'Spiky', 'Bob', 'Long', 'Curly', 'Ponytail', 'Mohawk', 'Buzz', 'Afro', 'Bald'],
-    hairColor: ['#1e1b18', '#5c3a21', '#b56727', '#e6c24c', '#c9332b', '#ec4899', '#38bdf8', '#e2e8f0'],
+    hairColor: ['#1e1b18', '#5c3a21', '#b56727', '#e6c24c', '#c9332b', '#e879f9', '#38bdf8', '#e2e8f0'],
     hat: ['None', 'Astronaut Helmet', 'Hard Hat', 'Crown', 'Viking Helmet', 'Propeller Cap', 'Top Hat', 'Beanie', 'Traffic Cone', 'Headphones', 'Halo', 'Party Hat', 'Chef Hat'],
     top: ['Flight Jacket', 'Hoodie', 'Space Suit', 'Lab Coat', 'Varsity Jacket', 'Suit & Tie', 'Referee Stripes', 'Hawaiian Shirt', 'Armor Chestplate'],
     pants: ['Flight Pants', 'Jeans', 'Cargo Shorts', 'Space Trousers', 'Sweatpants', 'Track Pants'],
@@ -887,7 +920,7 @@ textarea.field{height:auto;padding:10px 12px}
     }
   }
 
-  function charSVG(av = AVATAR, portrait = false) {
+  function charSVG(av = AVATAR) {
     const a = { ...AVATAR, ...(av || {}) };
     const isBot = a.body === 'Robot';
     const isDog = a.body === 'Bulldog Mascot';
@@ -904,7 +937,7 @@ textarea.field{height:auto;padding:10px 12px}
         Spiky: `<path d="M31 34 L34 14 L43 22 L50 10 L57 22 L66 14 L69 34 Q50 24 31 34 Z" fill="${hc}"/>`,
         Bob: `<path d="M30 44 L30 28 Q32 14 50 14 Q68 14 70 28 L70 44 L65 44 L65 30 Q50 24 35 30 L35 44 Z" fill="${hc}"/>`,
         Long: `<path d="M28 54 L30 26 Q32 13 50 13 Q68 13 70 26 L72 54 L64 54 L64 30 Q50 24 36 30 L36 54 Z" fill="${hc}"/>`,
-        Curly: `<g fill="${hc}"><circle cx="35" cy="24" r="7"/><circle cx="44" cy="18" r="8"/><circle cx="56" cy="18" r="8"/><circle cx="65" cy="24" r="7"/><circle cx="33" cy="32" r="5"/><circle cx="67" cy="32" r="5"/></g>`,
+        Curly: `<g fill="${hc}"><circle cx="35" cy="24" r="7"/><circle cx="44" cy="18" r="8"/><circle cx="56" cy="18" r="8"/><circle cx="65" cy="24" r="7"/></g>`,
         Ponytail: `<path d="M32 32 Q34 15 50 15 Q66 15 68 32 Q50 24 32 32 Z" fill="${hc}"/><path d="M67 24 Q79 26 77 44 Q71 38 66 32 Z" fill="${hc}"/>`,
         Mohawk: `<path d="M45 26 L44 7 L50 12 L56 7 L55 26 Z" fill="${hc}"/>`,
         Buzz: `<path d="M34 30 Q36 18 50 18 Q64 18 66 30 Q50 24 34 30 Z" fill="${hc}" opacity=".85"/>`,
@@ -915,108 +948,83 @@ textarea.field{height:auto;padding:10px 12px}
 
     const hats = {
       'None': '',
-      'Astronaut Helmet': `<circle cx="50" cy="34" r="23" fill="rgba(186,230,253,.24)" stroke="#e2e8f0" stroke-width="3"/><path d="M36 25 Q42 19 52 20" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".7"/>`,
-      'Hard Hat': `<path d="M29 28 Q31 11 50 11 Q69 11 71 28 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><rect x="26" y="26" width="48" height="5" rx="2" fill="#eab308"/>`,
-      'Crown': `<path d="M34 25 L36 11 L44 19 L50 9 L56 19 L64 11 L66 25 Z" fill="#f5b82e" stroke="#b45309" stroke-width="1.5"/>`,
-      'Viking Helmet': `<path d="M32 28 Q34 14 50 14 Q66 14 68 28 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/><path d="M32 22 Q20 18 22 7 Q27 16 34 18 Z" fill="#f8fafc"/><path d="M68 22 Q80 18 78 7 Q73 16 66 18 Z" fill="#f8fafc"/>`,
-      'Propeller Cap': `<path d="M33 27 Q35 14 50 14 Q65 14 67 27 Z" fill="#3b82f6"/><path d="M43 27 Q45 14 50 14 Q55 14 57 27 Z" fill="#ef4444"/><rect x="31" y="25" width="38" height="4" rx="2" fill="#facc15"/><rect x="49" y="9" width="2" height="6" fill="#cbd5e1"/><ellipse cx="50" cy="10" rx="11" ry="2.5" fill="#ec4899"/>`,
-      'Top Hat': `<rect x="36" y="5" width="28" height="20" rx="2" fill="#1e293b"/><rect x="36" y="20" width="28" height="4" fill="#ef4444"/><rect x="28" y="24" width="44" height="4" rx="2" fill="#0f172a"/>`,
-      'Beanie': `<path d="M32 29 Q33 13 50 13 Q67 13 68 29 Z" fill="#ec4899"/><rect x="31" y="25" width="38" height="5" rx="2" fill="#be185d"/><circle cx="50" cy="11" r="4" fill="#fbcfe8"/>`,
-      'Traffic Cone': `<polygon points="50,3 35,27 65,27" fill="#f97316"/><polygon points="45,12 55,12 58,17 42,17" fill="#fff"/><rect x="30" y="25" width="40" height="4" rx="1" fill="#ea580c"/>`,
-      'Headphones': `<path d="M30 34 Q30 12 50 12 Q70 12 70 34" fill="none" stroke="#38bdf8" stroke-width="4"/><rect x="25" y="28" width="7" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/><rect x="68" y="28" width="7" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>`,
+      'Astronaut Helmet': `<circle cx="50" cy="34" r="23" fill="rgba(186,230,253,.22)" stroke="#e2e8f0" stroke-width="3"/>`,
+      'Hard Hat': `<path d="M29 28 Q31 11 50 11 Q69 11 71 28 Z" fill="#facc15"/><rect x="26" y="26" width="48" height="5" fill="#eab308"/>`,
+      'Crown': `<path d="M34 25 L36 11 L44 19 L50 9 L56 19 L64 11 L66 25 Z" fill="#f5b82e"/>`,
+      'Viking Helmet': `<path d="M32 28 Q34 14 50 14 Q66 14 68 28 Z" fill="#94a3b8"/><path d="M32 22 Q20 18 22 7 Q27 16 34 18 Z" fill="#f8fafc"/><path d="M68 22 Q80 18 78 7 Q73 16 66 18 Z" fill="#f8fafc"/>`,
+      'Propeller Cap': `<path d="M33 27 Q35 14 50 14 Q65 14 67 27 Z" fill="#3b82f6"/><rect x="31" y="25" width="38" height="4" fill="#facc15"/><ellipse cx="50" cy="10" rx="11" ry="2.5" fill="#f43f7f"/>`,
+      'Top Hat': `<rect x="36" y="5" width="28" height="20" fill="#1e293b"/><rect x="36" y="20" width="28" height="4" fill="#ef4444"/><rect x="28" y="24" width="44" height="4" fill="#0f172a"/>`,
+      'Beanie': `<path d="M32 29 Q33 13 50 13 Q67 13 68 29 Z" fill="#f43f7f"/><rect x="31" y="25" width="38" height="5" fill="#be185d"/>`,
+      'Traffic Cone': `<polygon points="50,3 35,27 65,27" fill="#f97316"/><polygon points="45,12 55,12 58,17 42,17" fill="#fff"/>`,
+      'Headphones': `<path d="M30 34 Q30 12 50 12 Q70 12 70 34" fill="none" stroke="#38bdf8" stroke-width="4"/><rect x="25" y="28" width="7" height="14" fill="#0f172a" stroke="#38bdf8"/><rect x="68" y="28" width="7" height="14" fill="#0f172a" stroke="#38bdf8"/>`,
       'Halo': `<ellipse cx="50" cy="10" rx="15" ry="4" fill="none" stroke="#fde047" stroke-width="3"/>`,
-      'Party Hat': `<polygon points="50,4 36,27 64,27" fill="#8b5cf6"/><circle cx="50" cy="4" r="3" fill="#fde047"/><circle cx="46" cy="18" r="2" fill="#ec4899"/><circle cx="54" cy="22" r="2" fill="#38bdf8"/>`,
+      'Party Hat': `<polygon points="50,4 36,27 64,27" fill="#8b5cf6"/><circle cx="50" cy="4" r="3" fill="#fde047"/>`,
       'Chef Hat': `<circle cx="41" cy="15" r="8" fill="#fff"/><circle cx="50" cy="12" r="9" fill="#fff"/><circle cx="59" cy="15" r="8" fill="#fff"/><rect x="36" y="18" width="28" height="10" fill="#f1f5f9"/>`
     };
 
     const topColors = {
-      'Flight Jacket': ['#c2410c', '#fbbf24'],
-      'Hoodie': ['#4f6ef7', '#e0e7ff'],
-      'Space Suit': ['#e2e8f0', '#f97316'],
-      'Lab Coat': ['#f8fafc', '#38bdf8'],
-      'Varsity Jacket': ['#dc2626', '#fef08a'],
-      'Suit & Tie': ['#1e293b', '#ef4444'],
-      'Referee Stripes': ['#f8fafc', '#0f172a'],
-      'Hawaiian Shirt': ['#14b8a6', '#f472b6'],
+      'Flight Jacket': ['#c2410c', '#fbbf24'], 'Hoodie': ['#4f6ef7', '#e0e7ff'],
+      'Space Suit': ['#e2e8f0', '#f97316'], 'Lab Coat': ['#f8fafc', '#38bdf8'],
+      'Varsity Jacket': ['#dc2626', '#fef08a'], 'Suit & Tie': ['#1e293b', '#ef4444'],
+      'Referee Stripes': ['#f8fafc', '#0f172a'], 'Hawaiian Shirt': ['#14b8a6', '#f472b6'],
       'Armor Chestplate': ['#64748b', '#38bdf8']
     };
     const [tc1, tc2] = isAstroBody ? ['#f1f5f9', '#f97316'] : (topColors[a.top] || ['#4f6ef7', '#fff']);
     let topDetail = `<rect x="${tx + tw/2 - 3}" y="55" width="6" height="24" fill="${tc2}" opacity=".85"/>`;
-    if (a.top === 'Referee Stripes') {
-      topDetail = `<rect x="${tx+5}" y="54" width="4" height="28" fill="#0f172a"/><rect x="${tx+tw-9}" y="54" width="4" height="28" fill="#0f172a"/><rect x="48" y="54" width="4" height="28" fill="#0f172a"/>`;
-    } else if (a.top === 'Hawaiian Shirt') {
-      topDetail = `<circle cx="${tx+8}" cy="63" r="3" fill="#f472b6"/><circle cx="${tx+tw-8}" cy="72" r="3" fill="#fde047"/><circle cx="50" cy="68" r="2.5" fill="#fff"/>`;
-    } else if (a.top === 'Suit & Tie') {
-      topDetail = `<polygon points="50,55 46,72 50,78 54,72" fill="#ef4444"/>`;
-    }
-
-    const pColors = {
-      'Flight Pants': '#334155', 'Jeans': '#2563eb', 'Cargo Shorts': '#a16207',
-      'Space Trousers': '#cbd5e1', 'Sweatpants': '#64748b', 'Track Pants': '#0f172a'
-    };
+    if (a.top === 'Referee Stripes') topDetail = `<rect x="${tx+5}" y="54" width="4" height="28" fill="#0f172a"/><rect x="${tx+tw-9}" y="54" width="4" height="28" fill="#0f172a"/><rect x="48" y="54" width="4" height="28" fill="#0f172a"/>`;
+    const pColors = { 'Flight Pants': '#334155', 'Jeans': '#2563eb', 'Cargo Shorts': '#a16207', 'Space Trousers': '#cbd5e1', 'Sweatpants': '#64748b', 'Track Pants': '#0f172a' };
     const pc = pColors[a.pants] || '#334155';
     const legH = a.pants === 'Cargo Shorts' ? 14 : 24;
-
     const sColors = { 'Sneakers': '#ef4444', 'Moon Boots': '#f8fafc', 'High Tops': '#8b5cf6' };
     const sc = sColors[a.shoes] || '#ef4444';
 
     const props = {
       'None': '',
       'Shovel': `<line x1="80" y1="45" x2="80" y2="96" stroke="#92400e" stroke-width="3"/><path d="M74 92 L86 92 L84 106 L80 110 L76 106 Z" fill="#94a3b8"/>`,
-      'Rocket Wrench': `<line x1="78" y1="54" x2="88" y2="82" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><circle cx="77" cy="52" r="6" fill="none" stroke="#94a3b8" stroke-width="3"/>`,
-      'Raygun': `<rect x="74" y="64" width="17" height="8" rx="3" fill="#ec4899"/><rect x="75" y="70" width="5" height="9" rx="1" fill="#334155"/><circle cx="92" cy="68" r="3" fill="#38bdf8"/>`,
-      'Graphing Calculator': `<rect x="74" y="60" width="16" height="22" rx="2" fill="#1e293b" stroke="#94a3b8"/><rect x="76" y="63" width="12" height="7" fill="#86efac"/>`,
+      'Rocket Wrench': `<line x1="78" y1="54" x2="88" y2="82" stroke="#cbd5e1" stroke-width="4"/><circle cx="77" cy="52" r="6" fill="none" stroke="#94a3b8" stroke-width="3"/>`,
+      'Raygun': `<rect x="74" y="64" width="17" height="8" fill="#f43f7f"/><rect x="75" y="70" width="5" height="9" fill="#334155"/>`,
+      'Graphing Calculator': `<rect x="74" y="60" width="16" height="22" fill="#1e293b" stroke="#94a3b8"/><rect x="76" y="63" width="12" height="7" fill="#86efac"/>`,
       'Flag': `<line x1="82" y1="30" x2="82" y2="98" stroke="#e2e8f0" stroke-width="2.5"/><polygon points="83,32 98,38 83,45" fill="#f97316"/>`,
       'Crystal Staff': `<line x1="82" y1="36" x2="82" y2="104" stroke="#78350f" stroke-width="3"/><polygon points="82,22 75,34 82,42 89,34" fill="#38bdf8"/>`,
       'Microphone': `<line x1="78" y1="62" x2="86" y2="76" stroke="#334155" stroke-width="3.5"/><circle cx="77" cy="59" r="5" fill="#cbd5e1"/>`
     };
 
-    let faceSvg = `<circle cx="43" cy="36" r="2.6" fill="#0f172a"/><circle cx="57" cy="36" r="2.6" fill="#0f172a"/><path d="M44 44 Q50 49 56 44" stroke="#0f172a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    if (isBot) {
-      faceSvg = `<rect x="37" y="31" width="26" height="8" rx="3" fill="#0f172a"/><circle cx="44" cy="35" r="2.5" fill="#38bdf8"/><circle cx="56" cy="35" r="2.5" fill="#38bdf8"/><rect x="43" y="43" width="14" height="3" rx="1" fill="#334155"/>`;
-    } else if (isDog) {
-      faceSvg = `<ellipse cx="33" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="67" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="50" cy="43" rx="11" ry="7" fill="#f5e6d3"/><circle cx="43" cy="35" r="2.6" fill="#0f172a"/><circle cx="57" cy="35" r="2.6" fill="#0f172a"/><ellipse cx="50" cy="40" rx="4" ry="2.6" fill="#1e1b18"/><path d="M46 45 Q50 48 54 45" stroke="#1e1b18" stroke-width="1.8" fill="none"/>`;
-    }
+    let faceSvg = `<circle cx="43" cy="36" r="2.6" fill="#0f172a"/><circle cx="57" cy="36" r="2.6" fill="#0f172a"/><path d="M44 44 Q50 49 56 44" stroke="#0f172a" stroke-width="2" fill="none"/>`;
+    if (isBot) faceSvg = `<rect x="37" y="31" width="26" height="8" fill="#0f172a"/><circle cx="44" cy="35" r="2.5" fill="#38bdf8"/><circle cx="56" cy="35" r="2.5" fill="#38bdf8"/>`;
+    else if (isDog) faceSvg = `<ellipse cx="33" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="67" cy="28" rx="5" ry="9" fill="#8c582d"/><ellipse cx="50" cy="43" rx="11" ry="7" fill="#f5e6d3"/><circle cx="43" cy="35" r="2.6" fill="#0f172a"/><circle cx="57" cy="35" r="2.6" fill="#0f172a"/><ellipse cx="50" cy="40" rx="4" ry="2.6" fill="#1e1b18"/>`;
 
-    const headBlock = `
+    return `<svg viewBox="0 0 100 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <rect x="38" y="81" width="10" height="${legH}" fill="${pc}"/>
+      <rect x="52" y="81" width="10" height="${legH}" fill="${pc}"/>
+      <rect x="35" y="104" width="14" height="8" fill="${sc}"/>
+      <rect x="51" y="104" width="14" height="8" fill="${sc}"/>
+      <rect x="${tx - 8}" y="56" width="9" height="22" fill="${tc1}"/>
+      <rect x="${tx + tw - 1}" y="56" width="9" height="22" fill="${tc1}"/>
+      <rect x="${tx}" y="53" width="${tw}" height="31" fill="${tc1}"/>
+      ${topDetail}
       ${a.hair === 'Afro' ? hairSvg : ''}
-      ${isBot ? `<rect x="33" y="19" width="34" height="32" rx="7" fill="${skin}" stroke="#475569" stroke-width="1.5"/>` : `<circle cx="50" cy="35" r="17" fill="${skin}"/>`}
+      ${isBot ? `<rect x="33" y="19" width="34" height="32" fill="${skin}"/>` : `<circle cx="50" cy="35" r="17" fill="${skin}"/>`}
       ${a.hair !== 'Afro' ? hairSvg : ''}
       ${faceSvg}
       ${hats[a.hat] || ''}
-    `;
-
-    if (portrait) return `<g transform="translate(36,61) scale(.48)">${headBlock}</g>`;
-
-    return `<svg viewBox="0 0 100 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect x="38" y="81" width="10" height="${legH}" rx="3" fill="${pc}"/>
-      <rect x="52" y="81" width="10" height="${legH}" rx="3" fill="${pc}"/>
-      ${a.pants === 'Cargo Shorts' ? `<rect x="39" y="95" width="8" height="10" fill="${skin}"/><rect x="53" y="95" width="8" height="10" fill="${skin}"/>` : ''}
-      <rect x="35" y="104" width="14" height="8" rx="4" fill="${sc}"/>
-      <rect x="51" y="104" width="14" height="8" rx="4" fill="${sc}"/>
-      <rect x="${tx - 8}" y="56" width="9" height="22" rx="4" fill="${tc1}"/>
-      <rect x="${tx + tw - 1}" y="56" width="9" height="22" rx="4" fill="${tc1}"/>
-      <rect x="${tx}" y="53" width="${tw}" height="31" rx="7" fill="${tc1}" stroke="rgba(0,0,0,.22)"/>
-      ${topDetail}
-      ${headBlock}
       ${props[a.prop] || ''}
     </svg>`;
   }
 
-  /* ====== PARTICLE FX ====== */
+  /* PIXEL PARTICLES */
   const fxCanvas = document.getElementById('fxCanvas');
   const fxCtx = fxCanvas.getContext('2d');
   let particles = [];
   function resizeFx() { fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
   addEventListener('resize', resizeFx); resizeFx();
 
-  function burst(x, y, color = '#f5b82e', count = 26) {
+  function burst(x, y, color = '#38bdf8', count = 24) {
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
       const spd = 2 + Math.random() * 6;
       particles.push({
-        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
-        r: 3 + Math.random() * 3, color, life: 1, decay: .02 + Math.random() * .02
+        x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.2,
+        r: 4, color, life: 1, decay: .022 + Math.random() * .02
       });
     }
   }
@@ -1028,86 +1036,75 @@ textarea.field{height:auto;padding:10px 12px}
       if (p.life <= 0) { particles.splice(i, 1); continue; }
       fxCtx.globalAlpha = Math.max(0, p.life);
       fxCtx.fillStyle = p.color;
-      fxCtx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r);
+      fxCtx.fillRect(p.x, p.y, p.r, p.r);
     }
     fxCtx.globalAlpha = 1;
     requestAnimationFrame(fxLoop);
   }
   fxLoop();
 
-  /* ====== WORLD ALTITUDE, FLAT SPACE DECOR & CAMERA ====== */
+  /* SPACE DECOR & RIGHT RULER */
   const MAX_ALT = 7800;
-  const SKY_H = 6400;
+  const SKY_H = 6600;
   const skyEl = document.getElementById('sky');
   const rocketWrap = document.getElementById('rocketWrap');
 
   (() => {
-    // Crisp flat stars, moons, and ringed planets along the ascent
     const dec = document.getElementById('spaceDecor');
-    let seed = 42;
+    let seed = 77;
     const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     let html = '';
-    for (let i = 0; i < 140; i++) {
-      const b = 340 + rnd() * (SKY_H - 420);
-      const l = 3 + rnd() * 94;
+    for (let i = 0; i < 180; i++) {
+      const b = 320 + rnd() * (SKY_H - 400);
+      const l = 3 + rnd() * 92;
       const sz = rnd() < .25 ? 4 : 2;
-      const col = rnd() < .2 ? '#f5b82e' : rnd() < .35 ? '#38bdf8' : '#ffffff';
-      html += `<div class="space-deco" style="bottom:${b|0}px;left:${l.toFixed(1)}%;width:${sz}px;height:${sz}px;background:${col};opacity:${(.4 + rnd() * .6).toFixed(2)}"></div>`;
+      const col = rnd() < .2 ? '#38bdf8' : rnd() < .35 ? '#f43f7f' : '#ffffff';
+      html += `<div class="space-deco" style="bottom:${b|0}px;left:${l.toFixed(1)}%;width:${sz}px;height:${sz}px;background:${col};opacity:${(.35 + rnd() * .65).toFixed(2)}"></div>`;
     }
-    // Flat geometric planets
-    html += `<svg class="space-deco" style="bottom:1450px;left:8%;width:72px" viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" fill="#3b82f6"/><path d="M18 36 Q40 46 62 36" stroke="#1d4ed8" stroke-width="5" fill="none"/></svg>`;
-    html += `<svg class="space-deco" style="bottom:2750px;right:9%;width:96px" viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="44" ry="11" fill="none" stroke="#f5b82e" stroke-width="4"/><circle cx="50" cy="30" r="18" fill="#8b5cf6"/></svg>`;
-    html += `<svg class="space-deco" style="bottom:4200px;left:11%;width:84px" viewBox="0 0 80 80"><circle cx="40" cy="40" r="26" fill="#ec4899"/><circle cx="32" cy="32" r="6" fill="#be185d"/><circle cx="49" cy="46" r="4" fill="#be185d"/></svg>`;
-
-    for (let y = 260; y < SKY_H - 200; y += 280) {
-      html += `<div class="strata-line" style="bottom:${y}px"></div>`;
-    }
+    // Pixel planets
+    html += `<svg class="space-deco" style="bottom:65vh;right:14%;width:68px" viewBox="0 0 20 20" shape-rendering="crispEdges"><rect x="6" y="2" width="8" height="16" fill="#f5b82e"/><rect x="4" y="4" width="12" height="12" fill="#f5b82e"/><rect x="2" y="6" width="16" height="8" fill="#f5b82e"/><rect x="12" y="6" width="4" height="4" fill="#d97706"/></svg>`;
+    html += `<svg class="space-deco" style="bottom:1650px;left:10%;width:84px" viewBox="0 0 28 16" shape-rendering="crispEdges"><rect x="2" y="7" width="24" height="2" fill="#38bdf8"/><rect x="10" y="3" width="8" height="10" fill="#8b5cf6"/><rect x="8" y="5" width="12" height="6" fill="#8b5cf6"/></svg>`;
+    html += `<svg class="space-deco" style="bottom:3200px;right:12%;width:76px" viewBox="0 0 20 20" shape-rendering="crispEdges"><rect x="6" y="2" width="8" height="16" fill="#f43f7f"/><rect x="4" y="4" width="12" height="12" fill="#f43f7f"/><rect x="6" y="6" width="4" height="4" fill="#be185d"/></svg>`;
     dec.innerHTML = html;
 
-    const marks = [
-      { m: 100, lbl: '100M · TROPOSPHERE', c: '#94a3b8' },
-      { m: 700, lbl: '700M · STRATOSPHERE', c: '#f97316' },
-      { m: 1800, lbl: '1,800M · MESOSPHERE', c: '#38bdf8' },
-      { m: 3500, lbl: '3,500M · THERMOSPHERE', c: '#f5b82e' },
-      { m: 5500, lbl: '5,500M · DEEP SPACE', c: '#e879f9' },
-      { m: 7000, lbl: '7,000M · ONE IN A ROKILLION', c: '#e879f9' }
-    ];
-    const box = document.getElementById('altLines');
-    marks.forEach(k => {
-      const bottomPx = 110 + (k.m / MAX_ALT) * (SKY_H - 360);
-      const d = document.createElement('div');
-      d.className = 'alt-line';
-      d.style.bottom = bottomPx + 'px';
-      d.innerHTML = `<span style="color:${k.c}">${k.lbl}</span><span style="color:${k.c}">${k.m.toLocaleString()}M</span>`;
-      box.appendChild(d);
-    });
+    // Right-edge altitude ruler ticks
+    const ruler = document.getElementById('ruler');
+    let rHtml = '';
+    for (let m = 0; m <= MAX_ALT; m += 100) {
+      const px = Math.round(innerHeight * 0.42 + (m / MAX_ALT) * (SKY_H - 600));
+      const big = m % 500 === 0;
+      rHtml += `<div class="rtick${big ? ' big' : ''}" style="bottom:${px}px">${big ? `<span>${m}m</span>` : ''}</div>`;
+    }
+    ruler.innerHTML = rHtml;
   })();
 
   function setAltitude(alt, tier = -1) {
     const clamped = Math.max(0, Math.min(MAX_ALT, alt));
-    const rocketBottom = 94 + (clamped / MAX_ALT) * (SKY_H - 420);
+    const hzPx = innerHeight * 0.42;
+    const rocketBottom = hzPx + 12 + (clamped / MAX_ALT) * (SKY_H - 600);
     rocketWrap.style.bottom = rocketBottom + 'px';
-    const targetCam = Math.max(0, rocketBottom - innerHeight * 0.42);
+    const targetCam = clamped === 0 ? 0 : Math.max(0, rocketBottom - innerHeight * 0.48);
     skyEl.style.transform = `translateY(${targetCam}px)`;
 
     rocketWrap.classList.remove('idle', 'launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
     if (tier >= 0) {
       rocketWrap.classList.add('launching', `thrust-${tier}`);
-      burst(innerWidth / 2, innerHeight * 0.56, TIERS[tier].color, 24 + tier * 8);
+      burst(innerWidth / 2, innerHeight * 0.55, TIERS[tier].color, 26 + tier * 8);
       setTimeout(() => {
         rocketWrap.classList.remove('launching', 'thrust-0', 'thrust-1', 'thrust-2', 'thrust-3', 'thrust-4');
         rocketWrap.classList.add('idle');
-      }, 1100);
+      }, 1050);
     } else {
       rocketWrap.classList.add('idle');
     }
   }
   setAltitude(0);
 
-  /* ====== NAVIGATION & HELPERS ====== */
+  /* NAVIGATION */
   const $ = (id) => document.getElementById(id);
   function showScreen(id) {
     document.querySelectorAll('.screen, .full-page').forEach(s => s.classList.toggle('active', s.id === id));
+    document.body.classList.toggle('on-home', id === 'scrHome');
     if (id === 'scrHome') setAltitude(0);
   }
   function openMod(id) { $(id).classList.add('open'); }
@@ -1118,18 +1115,22 @@ textarea.field{height:auto;padding:10px 12px}
   let toastT = null;
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500);
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+  function showHomeErr(msg) {
+    const b = $('homeErr');
+    if (!msg) { b.classList.remove('show'); return; }
+    $('homeErrTxt').textContent = msg;
+    b.classList.add('show');
   }
 
   function renderPilotPreviews() {
-    $('homePilotSvg').innerHTML = charSVG(AVATAR);
     $('partyEntryAvatar').innerHTML = charSVG(AVATAR);
-    $('rocketPilotSlot').innerHTML = charSVG(AVATAR, true);
-    $('homePilotName').textContent = getNick() || 'Anonymous Pilot';
+    $('homePilotName').textContent = getNick() || 'Anonymous';
     if ($('modAvatar').classList.contains('open')) $('avBigPreview').innerHTML = charSVG(AVATAR);
   }
 
-  /* ====== AVATAR CUSTOMIZER ====== */
+  /* AVATAR PICKER */
   const AV_TABS = [
     ['body', 'Body'], ['skin', 'Skin'], ['hair', 'Hair'], ['hat', 'Hat'],
     ['top', 'Top'], ['pants', 'Pants'], ['shoes', 'Shoes'], ['prop', 'Prop']
@@ -1150,7 +1151,7 @@ textarea.field{height:auto;padding:10px 12px}
       p.querySelectorAll('[data-sk]').forEach(el => el.onclick = () => { AVATAR.skin = el.dataset.sk; saveAvatar(); renderAvPicker(); });
     } else if (curAvTab === 'hair') {
       p.innerHTML = `
-        <div style="font-size:11px;color:var(--dim);margin-bottom:6px;font-weight:700">HAIR COLOR</div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:6px;font-weight:700">HAIR COLOR</div>
         <div class="swatch-row" style="margin-bottom:10px">${AV_CAT.hairColor.map(c =>
           `<div class="swatch ${AVATAR.hairColor === c ? 'sel' : ''}" style="background:${c}" data-hc="${c}"></div>`
         ).join('')}</div>
@@ -1168,7 +1169,7 @@ textarea.field{height:auto;padding:10px 12px}
   }
   function openAvatarPicker() { renderAvPicker(); openMod('modAvatar'); }
   $('btnHomeAvatar').onclick = openAvatarPicker;
-  $('btnHomeAvatar2').onclick = openAvatarPicker;
+  $('btnPilotLink').onclick = openAvatarPicker;
   $('btnPartyEntryCustomize').onclick = openAvatarPicker;
   $('btnLobbyCustomize').onclick = openAvatarPicker;
   $('btnAvRandom').onclick = () => {
@@ -1177,7 +1178,7 @@ textarea.field{height:auto;padding:10px 12px}
     saveAvatar(); renderAvPicker();
   };
 
-  /* ====== TELEMETRY ====== */
+  /* TELEMETRY */
   const TM = {
     startedAt: 0, keys: 0, pastes: 0, blurAt: 0, blurMs: 0, touch: false,
     reset() { this.startedAt = Date.now(); this.keys = 0; this.pastes = 0; this.blurAt = 0; this.blurMs = 0; },
@@ -1197,10 +1198,11 @@ textarea.field{height:auto;padding:10px 12px}
   $('ansInput').addEventListener('keydown', () => { TM.keys++; });
   $('ansInput').addEventListener('paste', () => { TM.pastes++; });
 
-  /* ====== SOLO FLIGHT ENGINE ====== */
+  /* SOLO ENGINE WITH WAITING REVEAL POINT */
   const GAME = {
     mode: 'daily', day: null, prompts: [], idx: 0, score: 0, alt: 0,
-    results: [], runlog: [], promptStart: 0, timerId: null, busy: false, fuzzyWord: null
+    results: [], runlog: [], promptStart: 0, timerId: null, busy: false,
+    fuzzyWord: null, waiting: false, waitAt: 0
   };
 
   const dailyKey = day => `rk_daily_${day}`;
@@ -1213,7 +1215,24 @@ textarea.field{height:auto;padding:10px 12px}
     }));
   }
 
+  function renderPips() {
+    const n = GAME.prompts.length || 7;
+    let html = '';
+    for (let i = 0; i < n; i++) {
+      const r = GAME.results[i];
+      if (r) {
+        const col = r.tier >= 0 ? TIERS[r.tier].color : '#475569';
+        html += `<i style="background:${col};border-color:${col}"></i>`;
+      } else {
+        html += `<i class="${i === GAME.idx ? 'cur' : ''}"></i>`;
+      }
+    }
+    $('pips').innerHTML = html;
+    $('hudStep').textContent = `PROMPT ${Math.min(GAME.idx + 1, n)} OF ${n}`;
+  }
+
   async function startSolo(mode, day = null) {
+    showHomeErr('');
     try {
       let data;
       if (mode === 'daily') {
@@ -1221,54 +1240,62 @@ textarea.field{height:auto;padding:10px 12px}
         const d = data.day;
         const saved = JSON.parse(localStorage.getItem(dailyKey(d)) || 'null');
         if (saved && saved.finished) {
-          toast('Today\'s Daily Launch is complete — showing results.');
-          Object.assign(GAME, { ...saved, mode: 'daily' });
+          toast('Daily Launch already completed.');
+          Object.assign(GAME, { ...saved, mode: 'daily', waiting: false });
           return finishSolo(true);
         }
         if (saved && saved.prompts && saved.prompts.length) {
-          Object.assign(GAME, { ...saved, mode: 'daily', busy: false, fuzzyWord: null });
+          Object.assign(GAME, { ...saved, mode: 'daily', busy: false, fuzzyWord: null, waiting: false });
           showScreen('scrPlay');
           setAltitude(GAME.alt);
           return loadPrompt(true);
         }
         Object.assign(GAME, {
           mode: 'daily', day: d, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
-          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null, waiting: false
         });
       } else if (mode === 'archive') {
         data = await rpc('get_daily_prompts', { p_day: day });
         Object.assign(GAME, {
           mode: 'archive', day: data.day, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
-          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null, waiting: false
         });
       } else {
         data = await rpc('get_endless_prompts', { p_count: 7 });
         Object.assign(GAME, {
           mode: 'endless', day: null, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
-          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null, waiting: false
         });
       }
 
-      if (!GAME.prompts.length) return toast('No prompts found. Run seed_prompts.sql in Supabase.');
+      if (!GAME.prompts.length) {
+        showHomeErr('Database has 0 prompts. Run seed_prompts.sql in Supabase.');
+        return;
+      }
       showScreen('scrPlay');
       setAltitude(0);
       loadPrompt(false);
     } catch (e) {
+      showHomeErr('Backend error: ' + e.message);
       toast(e.message);
-      if (e.message.includes('Supabase')) openMod('modCfg');
     }
   }
 
   function loadPrompt(resuming) {
     clearInterval(GAME.timerId);
+    GAME.waiting = false;
+    $('revealCard').classList.remove('show');
     if (GAME.idx >= GAME.prompts.length) return finishSolo(false);
+
     const pr = GAME.prompts[GAME.idx];
-    $('hudMode').textContent = GAME.mode === 'daily' ? `DAILY · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS';
-    $('hudStep').textContent = `${GAME.idx + 1} / ${GAME.prompts.length}`;
-    $('hudScore').textContent = `${GAME.score} pts`;
+    renderPips();
+    $('hudScore').textContent = `${GAME.score}`;
     $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
-    $('playCat').textContent = pr.x || 'MISSION PROMPT';
+    $('playCat').textContent = `PROMPT ${GAME.idx + 1} OF ${GAME.prompts.length}${pr.x ? ' · ' + pr.x : ''}`;
     $('playQ').textContent = pr.p;
+    $('promptCard').style.display = 'block';
+    $('playDock').classList.remove('off');
+    $('dockStatus').style.display = 'flex';
     $('playMsg').textContent = '';
     $('fuzzyBar').classList.remove('show');
     GAME.fuzzyWord = null;
@@ -1291,25 +1318,14 @@ textarea.field{height:auto;padding:10px 12px}
       lastSec = ceil;
       if (rem <= 0) {
         clearInterval(GAME.timerId);
-        recordPromptResult(null, -1, 0, 0);
+        recordPromptResult(null, -1, 0, 0, true);
       }
     };
     tick();
     GAME.timerId = setInterval(tick, 120);
   }
 
-  function showCallout(tier, name, pts, alt) {
-    const t = TIERS[tier];
-    const c = $('callout');
-    c.style.borderColor = t.color;
-    $('calloutTier').style.color = t.color;
-    $('calloutTier').textContent = t.name;
-    $('calloutSub').textContent = `${name} · +${pts} pts · +${alt}m`;
-    c.classList.add('show');
-    setTimeout(() => c.classList.remove('show'), 1350);
-  }
-
-  function recordPromptResult(name, tier, pts, alt) {
+  function recordPromptResult(name, tier, pts, alt, timedOut = false) {
     clearInterval(GAME.timerId);
     const pr = GAME.prompts[GAME.idx];
     GAME.score += pts;
@@ -1320,20 +1336,69 @@ textarea.field{height:auto;padding:10px 12px}
     GAME.promptStart = Date.now();
     saveDailyProgress();
 
+    renderPips();
+    $('hudScore').textContent = `${GAME.score}`;
+    $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
+
+    // Hide input dock & prompt, show waiting Reveal Card
+    $('promptCard').style.display = 'none';
+    $('playDock').classList.add('off');
+    $('dockStatus').style.display = 'none';
+    $('fuzzyBar').classList.remove('show');
+    $('ansInput').blur();
+
+    const rc = $('revealCard');
     if (tier >= 0) {
+      const t = TIERS[tier];
       sfx.hit(tier);
       setAltitude(GAME.alt, tier);
-      showCallout(tier, name, pts, alt);
-      $('ansInput').disabled = true;
-      setTimeout(() => loadPrompt(false), 1100);
+      rc.style.borderColor = t.color;
+      $('revTier').style.color = t.color;
+      $('revTier').textContent = t.name;
+      $('revAns').textContent = `"${name}"`;
+      $('revPts').style.color = t.color;
+      $('revPts').textContent = `+${pts} PTS · +${alt.toLocaleString()}m`;
+      $('revSub').textContent = t.line;
     } else {
       sfx.miss();
-      loadPrompt(false);
+      rc.style.borderColor = '#475569';
+      $('revTier').style.color = '#94a3b8';
+      $('revTier').textContent = timedOut ? 'OUT OF TIME' : 'SKIPPED';
+      $('revAns').textContent = 'No answer locked';
+      $('revPts').style.color = '#94a3b8';
+      $('revPts').textContent = '+0 PTS · +0m';
+      $('revSub').textContent = 'Press Enter or click below when ready.';
     }
+
+    $('btnRevNext').textContent = GAME.idx < GAME.prompts.length ? 'LAUNCH HIGHER ▲' : 'SEE RESULTS ▲';
+    GAME.waiting = true;
+    GAME.waitAt = Date.now();
+    rc.classList.add('show');
   }
 
+  function continueAfterReveal() {
+    if (!GAME.waiting) return;
+    if (Date.now() - GAME.waitAt < 350) return;
+    GAME.waiting = false;
+    $('revealCard').classList.remove('show');
+    if (GAME.idx < GAME.prompts.length) loadPrompt(false);
+    else finishSolo(false);
+  }
+  $('btnRevNext').onclick = continueAfterReveal;
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && GAME.waiting && !document.querySelector('.modal-bg.open')) {
+      e.preventDefault();
+      continueAfterReveal();
+    }
+  });
+
   async function submitAnswer(overrideRaw = null) {
-    if (GAME.busy) return;
+    if (GAME.busy || GAME.waiting) return;
+    if (overrideRaw === null && GAME.fuzzyWord && $('fuzzyBar').classList.contains('show')) {
+      const w = GAME.fuzzyWord;
+      $('ansInput').value = w;
+      return submitAnswer(w);
+    }
     const raw = (overrideRaw !== null ? overrideRaw : $('ansInput').value).trim();
     if (!raw) return;
     const pr = GAME.prompts[GAME.idx];
@@ -1345,7 +1410,8 @@ textarea.field{height:auto;padding:10px 12px}
       });
       if (res.status === 'hit') {
         $('fuzzyBar').classList.remove('show');
-        recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt);
+        GAME.fuzzyWord = null;
+        recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt, false);
       } else if (res.status === 'fuzzy') {
         sfx.fuzzy();
         GAME.fuzzyWord = res.suggestion;
@@ -1353,7 +1419,7 @@ textarea.field{height:auto;padding:10px 12px}
         $('fuzzyBar').classList.add('show');
       } else {
         sfx.miss();
-        $('playMsg').textContent = 'Not in the database — keep guessing!';
+        $('playMsg').textContent = `"${raw}" is not in the database — keep guessing.`;
         $('ansInput').classList.remove('shake');
         void $('ansInput').offsetWidth;
         $('ansInput').classList.add('shake');
@@ -1367,13 +1433,15 @@ textarea.field{height:auto;padding:10px 12px}
   }
 
   $('btnSubmitAns').onclick = () => submitAnswer();
-  $('ansInput').onkeydown = (e) => { if (e.key === 'Enter') submitAnswer(); };
+  $('ansInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); } };
+  $('ansInput').oninput = () => { if (GAME.fuzzyWord) { GAME.fuzzyWord = null; $('fuzzyBar').classList.remove('show'); } };
   $('btnFuzzyYes').onclick = () => { if (GAME.fuzzyWord) { $('ansInput').value = GAME.fuzzyWord; submitAnswer(GAME.fuzzyWord); } };
-  $('btnFuzzyNo').onclick = () => { $('fuzzyBar').classList.remove('show'); $('ansInput').focus(); };
-  $('btnSkip').onclick = () => recordPromptResult(null, -1, 0, 0);
+  $('btnFuzzyNo').onclick = () => { GAME.fuzzyWord = null; $('fuzzyBar').classList.remove('show'); $('ansInput').focus(); };
+  $('btnSkip').onclick = () => recordPromptResult(null, -1, 0, 0, false);
 
   async function finishSolo(alreadyDone) {
     clearInterval(GAME.timerId);
+    GAME.waiting = false;
     showScreen('scrResult');
     $('resModeTag').textContent = GAME.mode === 'daily' ? `DAILY LAUNCH · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS FLIGHT';
     $('resScore').textContent = `${GAME.score} PTS`;
@@ -1386,7 +1454,7 @@ textarea.field{height:auto;padding:10px 12px}
       rpc('log_archive', { p_visitor: VISITOR, p_day: GAME.day, p_score: GAME.score, p_depth: GAME.alt }).catch(() => {});
     }
 
-    $('resBreakdown').innerHTML = '<div style="font-size:13px;color:var(--dim)">Loading rarity breakdown...</div>';
+    $('resBreakdown').innerHTML = '<div style="font-size:12px;color:var(--dim)">Loading rarity breakdown...</div>';
     try {
       const items = GAME.results.map(r => ({ idx: r.idx, pid: r.pid }));
       const bd = await rpc('get_round_breakdown', { p_mode: GAME.mode, p_day: GAME.day, p_items: items });
@@ -1421,78 +1489,66 @@ textarea.field{height:auto;padding:10px 12px}
         p_avatar: AVATAR, p_score: GAME.score, p_depth: GAME.alt, p_runlog: GAME.runlog
       });
       if (!res.ok) return toast(res.error || 'Could not post score');
-      $('postStatus').textContent = res.status === 'held'
-        ? 'Score submitted and queued for review.'
-        : 'Posted to today\'s Daily Leaderboard!';
-      toast('Score posted!');
+      $('postStatus').textContent = res.status === 'held' ? 'Queued for review.' : 'Posted to Daily Leaderboard.';
+      toast('Score posted.');
     } catch (e) { toast(e.message); }
   };
 
   $('btnShareRes').onclick = () => {
-    const dots = GAME.results.map(r => r.tier < 0 ? '⬛' : ['⬜','🟧','🟦','🟨','🟪'][r.tier]).join('');
-    const txt = `ROKILLION ${GAME.day || 'Endless'}\n${dots}\n${GAME.score} pts · ${GAME.alt.toLocaleString()}m`;
-    navigator.clipboard.writeText(txt).then(() => toast('Flight log copied!'));
+    const sym = ['[T0]','[T1]','[T2]','[T3]','[T4]'];
+    const row = GAME.results.map(r => r.tier < 0 ? '[--]' : sym[r.tier]).join(' ');
+    navigator.clipboard.writeText(`ROKILLION ${GAME.day || 'Endless'}\n${row}\n${GAME.score} pts · ${GAME.alt.toLocaleString()}m`)
+      .then(() => toast('Flight log copied.'));
   };
   $('btnPlayAgain').onclick = () => startSolo(GAME.mode === 'daily' ? 'endless' : GAME.mode, GAME.day);
   $('btnBackHome').onclick = () => showScreen('scrHome');
 
-  /* ====== LEADERBOARD & ARCHIVE ====== */
+  /* LEADERBOARD & ARCHIVE */
   async function openLeaderboard() {
     openMod('modLB');
-    $('lbList').innerHTML = '<div style="color:var(--dim)">Loading pilots...</div>';
+    $('lbList').innerHTML = '<div style="color:var(--dim)">Loading...</div>';
     try {
       const d = await rpc('get_leaderboard', { p_day: null, p_visitor: VISITOR });
       $('lbMeta').textContent = `Flight Date: ${d.day} (Eastern Time)`;
       const rows = d.rows || [];
-      if (!rows.length) {
-        $('lbList').innerHTML = '<div style="color:var(--dim)">No flights logged yet today.</div>';
-        return;
-      }
+      if (!rows.length) { $('lbList').innerHTML = '<div style="color:var(--dim)">No flights logged today.</div>'; return; }
       $('lbList').innerHTML = rows.map((r, i) => `
         <div class="row-item">
-          <div style="font:400 15px 'Bungee',cursive;width:30px;color:${i < 3 ? 'var(--gold)' : 'var(--dim)'}">#${i + 1}</div>
-          <div style="width:40px;height:44px;flex:none">${charSVG(r.avatar)}</div>
+          <div style="font:700 14px var(--f-px);width:32px;color:${i < 3 ? 'var(--gold)' : 'var(--dim)'}">#${i + 1}</div>
+          <div style="width:38px;height:42px;flex:none">${charSVG(r.avatar)}</div>
           <div style="flex:1;min-width:0">
             <div style="font-weight:800">${r.username}</div>
-            <div style="font-size:12px;color:var(--t2)">${Number(r.depth).toLocaleString()}m</div>
+            <div style="font-size:11px;color:var(--cyan)">${Number(r.depth).toLocaleString()}m</div>
           </div>
-          <div style="font:400 16px 'Bungee',cursive;color:var(--gold)">${r.score}</div>
+          <div style="font:700 15px var(--f-px);color:var(--pink)">${r.score}</div>
         </div>`).join('');
-    } catch (e) {
-      $('lbList').innerHTML = `<div style="color:var(--bad)">${e.message}</div>`;
-    }
+    } catch (e) { $('lbList').innerHTML = `<div style="color:var(--bad)">${e.message}</div>`; }
   }
   $('btnLB').onclick = openLeaderboard;
-  $('btnLB2').onclick = openLeaderboard;
 
   async function openArchive() {
     openMod('modArchive');
-    $('archiveList').innerHTML = '<div style="color:var(--dim)">Loading archive...</div>';
+    $('archiveList').innerHTML = '<div style="color:var(--dim)">Loading...</div>';
     try {
       const [ar, best] = await Promise.all([rpc('daily_archive'), rpc('archive_best', { p_visitor: VISITOR })]);
       const days = ar.days || [];
-      if (!days.length) {
-        $('archiveList').innerHTML = '<div style="color:var(--dim)">No past daily flights archived yet.</div>';
-        return;
-      }
+      if (!days.length) { $('archiveList').innerHTML = '<div style="color:var(--dim)">No archived flights yet.</div>'; return; }
       $('archiveList').innerHTML = days.map(d => `
         <div class="row-item">
           <div style="flex:1">
             <div style="font-weight:800">${d.day}</div>
-            <div style="font-size:12px;color:var(--dim)">${d.count} prompts ${best[d.day] != null ? `· Best: ${best[d.day]} pts` : ''}</div>
+            <div style="font-size:11px;color:var(--dim)">${d.count} prompts ${best[d.day] != null ? `· Best: ${best[d.day]} pts` : ''}</div>
           </div>
           <button class="btn-sm pri" data-aday="${d.day}">Fly →</button>
         </div>`).join('');
       $('archiveList').querySelectorAll('[data-aday]').forEach(b => b.onclick = () => {
         closeMod('modArchive'); startSolo('archive', b.dataset.aday);
       });
-    } catch (e) {
-      $('archiveList').innerHTML = `<div style="color:var(--bad)">${e.message}</div>`;
-    }
+    } catch (e) { $('archiveList').innerHTML = `<div style="color:var(--bad)">${e.message}</div>`; }
   }
   $('btnArchive').onclick = openArchive;
 
-  /* ====== HOT ROCKET MULTIPLAYER ====== */
+  /* HOT ROCKET MULTIPLAYER */
   const party = { code: null, pollId: null, state: null, lastEvAt: null, typeTimer: null };
 
   function openPartyScreen() {
@@ -1540,7 +1596,7 @@ textarea.field{height:auto;padding:10px 12px}
         sfx.hit(r.last_event.tier || 0);
         $('partyEventBanner').textContent = `${r.last_event.by} passed with "${r.last_event.answer}" (+${r.last_event.pts})${r.last_event.shield ? ' +SHIELD!' : ''}`;
       } else if (r.last_event.type === 'start') {
-        $('partyEventBanner').textContent = 'HOT ROCKET IGNITED! Pass before it blows!';
+        $('partyEventBanner').textContent = 'HOT ROCKET IGNITED! Pass before it blows.';
       }
     }
 
@@ -1560,14 +1616,14 @@ textarea.field{height:auto;padding:10px 12px}
 
     $('partyGrid').innerHTML = r.players.map((p, i) => {
       const isHold = r.status === 'playing' && i === r.holder_idx;
-      const hearts = '♥'.repeat(Math.max(0, p.hearts || 0)) || 'OUT';
-      const fuel = '⚡'.repeat(p.fuel || 0) + '·'.repeat(Math.max(0, 3 - (p.fuel || 0)));
+      const hearts = 'HP: ' + Math.max(0, p.hearts || 0);
+      const fuel = 'FUEL: ' + (p.fuel || 0) + '/3';
       return `<div class="pilot-pad ${isHold ? 'holding' : ''} ${!p.alive ? 'dead' : ''}">
         ${isHold ? '<div class="hot-badge">HOT ROCKET</div>' : ''}
-        <div style="width:64px;height:74px">${charSVG(p.avatar)}</div>
-        <div style="font-weight:800;font-size:14px">${p.username}${p.visitor === r.host_visitor ? ' [HOST]' : ''}</div>
-        <div style="font-size:13px;color:#f87171;font-weight:800">${hearts} <span style="color:var(--t2);margin-left:4px">${fuel}</span></div>
-        ${isHold ? `<div class="typing-bubble">${r.typing_text ? r.typing_text : 'Typing...'}</div>` : `<div style="font-size:12px;color:var(--dim)">${p.score || 0} pts</div>`}
+        <div style="width:60px;height:70px">${charSVG(p.avatar)}</div>
+        <div style="font-weight:800;font-size:13px">${p.username}${p.visitor === r.host_visitor ? ' [HOST]' : ''}</div>
+        <div style="font-size:11px;font-weight:800;color:#f87171">${p.alive ? hearts : 'OUT'} <span style="color:var(--cyan);margin-left:6px">${fuel}</span></div>
+        ${isHold ? `<div class="typing-bubble">${r.typing_text ? r.typing_text : 'Typing...'}</div>` : `<div style="font-size:11px;color:var(--dim)">${p.score || 0} pts</div>`}
       </div>`;
     }).join('');
   }
@@ -1594,7 +1650,7 @@ textarea.field{height:auto;padding:10px 12px}
       renderParty(res.room);
     } catch (e) { toast(e.message); }
   };
-  $('roomCodeDisp').onclick = () => { navigator.clipboard.writeText(party.code || ''); toast('Room code copied!'); };
+  $('roomCodeDisp').onclick = () => { navigator.clipboard.writeText(party.code || ''); toast('Room code copied.'); };
   $('btnPartyLeave').onclick = async () => {
     clearInterval(party.pollId);
     if (party.code) rpc('party_leave', { p_code: party.code, p_visitor: VISITOR }).catch(() => {});
@@ -1618,23 +1674,21 @@ textarea.field{height:auto;padding:10px 12px}
       const res = await rpc('party_answer', { p_code: party.code, p_visitor: VISITOR, p_raw: raw });
       if (!res.ok) { $('partyTurnMsg').textContent = res.error || 'Error'; return; }
       if (res.judge && res.judge.status === 'hit') {
-        $('partyAnsInput').value = '';
-        renderParty(res.room);
+        $('partyAnsInput').value = ''; renderParty(res.room);
       } else if (res.judge && res.judge.status === 'dup') {
-        sfx.miss(); $('partyTurnMsg').textContent = `"${res.judge.name}" was already used!`;
+        sfx.miss(); $('partyTurnMsg').textContent = `"${res.judge.name}" was already used.`;
       } else if (res.judge && res.judge.status === 'fuzzy') {
         sfx.fuzzy(); $('partyAnsInput').value = res.judge.suggestion;
-        $('partyTurnMsg').textContent = `Autofilled "${res.judge.suggestion}" — press Enter to confirm!`;
+        $('partyTurnMsg').textContent = `Autofilled "${res.judge.suggestion}" — press Enter to confirm.`;
       } else {
-        sfx.miss(); $('partyTurnMsg').textContent = 'Miss! Try another answer fast!';
-        $('partyAnsInput').select();
+        sfx.miss(); $('partyTurnMsg').textContent = 'Miss! Try another answer.'; $('partyAnsInput').select();
       }
     } catch (e) { $('partyTurnMsg').textContent = e.message; }
   }
   $('btnPartySubmit').onclick = submitPartyAns;
-  $('partyAnsInput').onkeydown = (e) => { if (e.key === 'Enter') submitPartyAns(); };
+  $('partyAnsInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); submitPartyAns(); } };
 
-  /* ====== SECRET CLOCK ADMIN & FLAGPOLE RESET ====== */
+  /* SECRET CLOCK & FLAG */
   let clockTaps = 0, clockT = null;
   function updateClock() {
     const now = new Date();
@@ -1642,38 +1696,31 @@ textarea.field{height:auto;padding:10px 12px}
   }
   updateClock(); setInterval(updateClock, 15000);
   $('towerClock').onclick = () => {
-    clockTaps++;
-    clearTimeout(clockT);
+    clockTaps++; clearTimeout(clockT);
     clockT = setTimeout(() => { clockTaps = 0; }, 2400);
     if (clockTaps >= 5) { clockTaps = 0; openMod('modAdmin'); }
   };
 
   let flagTaps = 0, flagT = null;
   $('flagpole').onclick = () => {
-    flagTaps++;
-    clearTimeout(flagT);
+    flagTaps++; clearTimeout(flagT);
     flagT = setTimeout(() => { flagTaps = 0; }, 2000);
-    $('flagpole').classList.remove('wave');
-    void $('flagpole').offsetWidth;
-    $('flagpole').classList.add('wave');
+    $('flagpole').classList.remove('wave'); void $('flagpole').offsetWidth; $('flagpole').classList.add('wave');
     if (flagTaps >= 3) {
       flagTaps = 0;
       Object.keys(localStorage).filter(k => k.startsWith('rk_daily_')).forEach(k => localStorage.removeItem(k));
-      toast('Local Daily Flight reset for testing!');
+      toast('Local Daily Flight reset.');
     }
   };
 
-  /* ====== ADMIN DOSSIER ====== */
+  /* ADMIN PANEL */
   let admPw = '', admTab = 'online';
   $('btnAdmLogin').onclick = async () => {
     const pw = $('admPw').value;
     try {
       const ok = await rpc('admin_check', { p_pw: pw });
       if (!ok) return toast('Wrong admin password');
-      admPw = pw;
-      $('admAuth').style.display = 'none';
-      $('admBody').style.display = 'flex';
-      loadAdmTab();
+      admPw = pw; $('admAuth').style.display = 'none'; $('admBody').style.display = 'flex'; loadAdmTab();
     } catch (e) { toast(e.message); }
   };
   $('admTabs').querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
@@ -1689,8 +1736,8 @@ textarea.field{height:auto;padding:10px 12px}
       if (admTab === 'online') {
         const d = await rpc('admin_online', { p_pw: admPw });
         pane.innerHTML = (d.online || []).map(p =>
-          `<div class="row-item"><div style="width:36px;height:40px">${charSVG(p.avatar)}</div><div style="flex:1"><b>${p.username}</b> <span style="color:var(--t2);font-size:12px">(${p.mode})</span></div><span style="font-size:11px;color:var(--dim)">${new Date(p.last_seen).toLocaleTimeString()}</span></div>`
-        ).join('') || '<div style="color:var(--dim)">No pilots online in last 3m.</div>';
+          `<div class="row-item"><div style="width:36px;height:40px">${charSVG(p.avatar)}</div><div style="flex:1"><b>${p.username}</b> <span style="color:var(--cyan);font-size:11px">(${p.mode})</span></div><span style="font-size:10px;color:var(--dim)">${new Date(p.last_seen).toLocaleTimeString()}</span></div>`
+        ).join('') || '<div style="color:var(--dim)">No pilots online.</div>';
       } else if (admTab === 'scores') {
         const d = await rpc('admin_scores', { p_pw: admPw });
         pane.innerHTML = (d.scores || []).map(s => `
@@ -1707,58 +1754,35 @@ textarea.field{height:auto;padding:10px 12px}
           </div>`).join('') || '<div style="color:var(--dim)">No scores today.</div>';
         pane.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
           const [id, st] = b.dataset.rev.split(':');
-          await rpc('admin_review_score', { p_pw: admPw, p_id: Number(id), p_status: st });
-          loadAdmTab();
+          await rpc('admin_review_score', { p_pw: admPw, p_id: Number(id), p_status: st }); loadAdmTab();
         });
       } else if (admTab === 'sugs') {
         const d = await rpc('admin_suggestions', { p_pw: admPw });
         pane.innerHTML = (d.suggestions || []).map(s =>
-          `<div class="bd-item"><b>${s.prompt}</b><div style="font-size:12px;color:var(--dim)">by ${s.username} · ${s.sample_answers || ''}</div></div>`
+          `<div class="bd-item"><b>${s.prompt}</b><div style="font-size:11px;color:var(--dim)">by ${s.username} · ${s.sample_answers || ''}</div></div>`
         ).join('') || '<div style="color:var(--dim)">No suggestions yet.</div>';
       } else if (admTab === 'time') {
-        pane.innerHTML = `
-          <input id="tmDate" class="field" type="date">
-          <div style="display:flex;gap:8px">
-            <button class="btn-sm pri" id="btnTmSet">Set Override Day</button>
-            <button class="btn-sm" id="btnTmClear">Reset to Live Eastern Time</button>
-          </div>`;
-        $('btnTmSet').onclick = async () => {
-          const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: $('tmDate').value || null });
-          toast('Active day: ' + r.today);
-        };
-        $('btnTmClear').onclick = async () => {
-          const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: null });
-          toast('Reset to live day: ' + r.today);
-        };
+        pane.innerHTML = `<input id="tmDate" class="field" type="date"><div style="display:flex;gap:8px"><button class="btn-sm pri" id="btnTmSet">Set Override Day</button><button class="btn-sm" id="btnTmClear">Reset Live</button></div>`;
+        $('btnTmSet').onclick = async () => { const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: $('tmDate').value || null }); toast('Day: ' + r.today); };
+        $('btnTmClear').onclick = async () => { const r = await rpc('admin_time_machine', { p_pw: admPw, p_day: null }); toast('Live: ' + r.today); };
       } else if (admTab === 'prompts') {
         const d = await rpc('admin_prompts', { p_pw: admPw, p_action: 'list' });
         pane.innerHTML = (d.prompts || []).map(p => `
-          <div class="row-item">
-            <div style="flex:1"><b>${p.prompt}</b><div style="font-size:12px;color:var(--dim)">${p.category} · ${p.active ? 'Active' : 'Paused'}</div></div>
-            <button class="btn-sm" data-tog="${p.id}">${p.active ? 'Pause' : 'Enable'}</button>
-          </div>`).join('');
+          <div class="row-item"><div style="flex:1"><b>${p.prompt}</b><div style="font-size:11px;color:var(--dim)">${p.category} · ${p.active ? 'Active' : 'Paused'}</div></div><button class="btn-sm" data-tog="${p.id}">${p.active ? 'Pause' : 'Enable'}</button></div>`
+        ).join('');
         pane.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
-          await rpc('admin_prompts', { p_pw: admPw, p_action: 'toggle', p_payload: { id: Number(b.dataset.tog) } });
-          loadAdmTab();
+          await rpc('admin_prompts', { p_pw: admPw, p_action: 'toggle', p_payload: { id: Number(b.dataset.tog) } }); loadAdmTab();
         });
       } else if (admTab === 'fx') {
-        pane.innerHTML = `
-          <input id="fxMsg" class="field" placeholder="Broadcast message (optional)">
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-sm pri" data-fx="confetti">Confetti</button>
-            <button class="btn-sm pri" data-fx="meteor">Meteor Shower</button>
-            <button class="btn-sm pri" data-fx="shake">Rocket Shake</button>
-            <button class="btn-sm pri" data-fx="broadcast">Broadcast</button>
-          </div>`;
+        pane.innerHTML = `<input id="fxMsg" class="field" placeholder="Broadcast message"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm pri" data-fx="confetti">Confetti</button><button class="btn-sm pri" data-fx="meteor">Meteor</button><button class="btn-sm pri" data-fx="shake">Shake</button><button class="btn-sm pri" data-fx="broadcast">Broadcast</button></div>`;
         pane.querySelectorAll('[data-fx]').forEach(b => b.onclick = async () => {
-          await rpc('admin_fx', { p_pw: admPw, p_effect: b.dataset.fx, p_payload: { msg: $('fxMsg').value }, p_duration_sec: 15 });
-          toast('FX sent to all online pilots!');
+          await rpc('admin_fx', { p_pw: admPw, p_effect: b.dataset.fx, p_payload: { msg: $('fxMsg').value }, p_duration_sec: 15 }); toast('FX sent.');
         });
       }
     } catch (e) { pane.innerHTML = `<div style="color:var(--bad)">${e.message}</div>`; }
   }
 
-  /* ====== HEARTBEAT & LIVE FX ====== */
+  /* HEARTBEAT */
   const seenFx = new Set();
   async function heartbeat() {
     const { url, key } = getSB();
@@ -1774,8 +1798,7 @@ textarea.field{height:auto;padding:10px 12px}
         } else if (f.effect === 'meteor') {
           for (let i = 0; i < 6; i++) setTimeout(() => burst(Math.random() * innerWidth, 60, '#f5b82e', 22), i * 220);
         } else if (f.effect === 'shake') {
-          document.body.classList.add('fx-shake');
-          setTimeout(() => document.body.classList.remove('fx-shake'), 3500);
+          document.body.classList.add('fx-shake'); setTimeout(() => document.body.classList.remove('fx-shake'), 3500);
         } else if (f.effect === 'broadcast' && f.payload && f.payload.msg) {
           const bar = $('broadcastBar'); bar.textContent = 'ANNOUNCEMENT: ' + f.payload.msg; bar.style.display = 'block';
           setTimeout(() => { bar.style.display = 'none'; }, 10000);
@@ -1785,8 +1808,9 @@ textarea.field{height:auto;padding:10px 12px}
   }
   setInterval(heartbeat, 15000);
 
-  /* ====== WIRE & INIT ====== */
-  $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); showScreen('scrHome'); };
+  /* WIRE & INIT */
+  $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); GAME.waiting = false; showScreen('scrHome'); };
+  $('btnHow').onclick = () => { $('howBox').hidden = !$('howBox').hidden; };
   $('btnDaily').onclick = () => startSolo('daily');
   $('btnEndless').onclick = () => startSolo('endless');
   $('btnHotRocket').onclick = openPartyScreen;
@@ -1799,29 +1823,20 @@ textarea.field{height:auto;padding:10px 12px}
       });
       if (!r.ok) return toast(r.error);
       $('sugPrompt').value = ''; $('sugSamples').value = '';
-      closeMod('modSuggest'); toast('Suggestion sent!');
+      closeMod('modSuggest'); toast('Suggestion sent.');
     } catch (e) { toast(e.message); }
   };
-  $('btnMute').onclick = () => {
-    muted = !muted; localStorage.setItem('rk_mute', muted ? '1' : '0');
-    $('btnMute').textContent = muted ? '🔇' : '🔊';
-  };
-  $('btnMute').textContent = muted ? '🔇' : '🔊';
+  const syncMute = () => { $('icoWaves').style.display = muted ? 'none' : ''; };
+  $('btnMute').onclick = () => { muted = !muted; localStorage.setItem('rk_mute', muted ? '1' : '0'); syncMute(); };
+  syncMute();
 
-  $('btnOpenCfg').onclick = () => {
-    const sb = getSB(); $('cfgUrl').value = sb.url; $('cfgKey').value = sb.key; openMod('modCfg');
-  };
+  $('btnOpenCfg').onclick = () => { const sb = getSB(); $('cfgUrl').value = sb.url; $('cfgKey').value = sb.key; openMod('modCfg'); };
   $('btnSaveCfg').onclick = () => {
     localStorage.setItem('rk_sb_url', $('cfgUrl').value.trim());
     localStorage.setItem('rk_sb_key', $('cfgKey').value.trim());
-    closeMod('modCfg'); checkSetup(); heartbeat(); toast('Supabase connected!');
+    closeMod('modCfg'); showHomeErr(''); heartbeat(); toast('Supabase connected.');
   };
-  function checkSetup() {
-    const { url, key } = getSB();
-    $('setupBanner').style.display = (url && key) ? 'none' : 'flex';
-  }
 
-  checkSetup();
   renderPilotPreviews();
   heartbeat();
 })();
