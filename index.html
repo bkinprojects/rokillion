@@ -822,11 +822,13 @@ textarea.field{height:auto;padding:10px 12px}
     </div>
     <div id="admBody" style="display:none;flex-direction:column;gap:12px">
       <div class="av-tabs" id="admTabs">
-        <button class="av-tab active" data-atab="online">Live Pilots</button>
+        <button class="av-tab active" data-atab="daily">Today's Answers</button>
+        <button class="av-tab" data-atab="online">Live Pilots</button>
+        <button class="av-tab" data-atab="rooms">Hot Rocket</button>
         <button class="av-tab" data-atab="scores">Score Queue</button>
         <button class="av-tab" data-atab="sugs">Suggestions</button>
-        <button class="av-tab" data-atab="time">Time Machine</button>
         <button class="av-tab" data-atab="prompts">Prompts</button>
+        <button class="av-tab" data-atab="time">Time Machine</button>
         <button class="av-tab" data-atab="fx">Live FX</button>
       </div>
       <div id="admPane" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto"></div>
@@ -1826,7 +1828,16 @@ textarea.field{height:auto;padding:10px 12px}
   };
 
   /* ADMIN PANEL */
-  let admPw = '', admTab = 'online';
+  let admPw = '', admTab = 'daily', admDay = '';
+  const fmtTiers = (tiers) => (tiers || []).map((t, ti) => {
+    const arr = Array.isArray(t) ? t : String(t || '').split(',').map(x => x.trim()).filter(Boolean);
+    const col = (TIERS[ti] && TIERS[ti].color) || '#94a3b8';
+    return `<details style="border:1px solid var(--border);padding:6px 8px;background:var(--bg)">
+      <summary style="cursor:pointer;font-size:11px;font-weight:800;color:${col}">T${ti} (${TIERS[ti].pts} pts) · ${arr.length} answers</summary>
+      <div style="margin-top:6px;font-size:11px;color:#cbd5e1;line-height:1.5;user-select:text">${arr.map(x => x.split('|')[0]).join(', ')}</div>
+    </details>`;
+  }).join('');
+
   $('btnAdmLogin').onclick = async () => {
     const pw = $('admPw').value;
     try {
@@ -1835,6 +1846,7 @@ textarea.field{height:auto;padding:10px 12px}
       admPw = pw; $('admAuth').style.display = 'none'; $('admBody').style.display = 'flex'; loadAdmTab();
     } catch (e) { toast(e.message); }
   };
+  $('admPw').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('btnAdmLogin').click(); } };
   $('admTabs').querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
     admTab = b.dataset.atab;
     $('admTabs').querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('active', x === b));
@@ -1845,11 +1857,46 @@ textarea.field{height:auto;padding:10px 12px}
     const pane = $('admPane');
     pane.innerHTML = '<div style="color:var(--dim)">Loading...</div>';
     try {
-      if (admTab === 'online') {
+      if (admTab === 'daily') {
+        const d = await rpc('admin_daily', { p_pw: admPw, p_day: admDay || null });
+        const list = d.prompts || [];
+        pane.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="admDailyDate" class="field" type="date" value="${d.day || ''}" style="flex:1;min-width:140px">
+            <button class="btn-sm pri" id="btnAdmLoadDay">View</button>
+            <button class="btn-sm bad" id="btnAdmReroll">Reroll Day</button>
+          </div>
+          <div style="font-size:11px;color:var(--dim)">Showing ${list.length} prompts for ${d.day}</div>
+          ${list.map((pr, i) => `
+            <div class="bd-item">
+              <div style="font-weight:800;font-size:13px">${i + 1}. ${pr.p} <span style="color:var(--cyan);font-size:11px">[${pr.x || ''}]</span></div>
+              ${fmtTiers(pr.t)}
+            </div>`).join('') || '<div style="color:var(--dim)">No daily prompts found.</div>'}`;
+        $('btnAdmLoadDay').onclick = () => { admDay = $('admDailyDate').value; loadAdmTab(); };
+        $('btnAdmReroll').onclick = async () => {
+          await rpc('admin_reroll_daily', { p_pw: admPw, p_day: $('admDailyDate').value || null });
+          toast('Daily prompts rerolled.');
+          loadAdmTab();
+        };
+      } else if (admTab === 'online') {
         const d = await rpc('admin_online', { p_pw: admPw });
         pane.innerHTML = (d.online || []).map(p =>
           `<div class="row-item"><div style="width:36px;height:40px">${charSVG(p.avatar)}</div><div style="flex:1"><b>${p.username}</b> <span style="color:var(--cyan);font-size:11px">(${p.mode})</span></div><span style="font-size:10px;color:var(--dim)">${new Date(p.last_seen).toLocaleTimeString()}</span></div>`
         ).join('') || '<div style="color:var(--dim)">No pilots online.</div>';
+      } else if (admTab === 'rooms') {
+        const d = await rpc('admin_rooms', { p_pw: admPw });
+        pane.innerHTML = (d.rooms || []).map(r => `
+          <div class="row-item">
+            <div style="flex:1">
+              <b>${r.code}</b> <span style="color:var(--cyan);font-size:11px">${r.status.toUpperCase()} · ${(r.players || []).length}/6 pilots</span>
+              <div style="font-size:11px;color:var(--dim)">${(r.players || []).map(p => p.username).join(', ') || 'empty'}</div>
+            </div>
+            <button class="btn-sm bad" data-closeroom="${r.code}">Close</button>
+          </div>`).join('') || '<div style="color:var(--dim)">No active Hot Rocket rooms.</div>';
+        pane.querySelectorAll('[data-closeroom]').forEach(b => b.onclick = async () => {
+          await rpc('admin_close_room', { p_pw: admPw, p_code: b.dataset.closeroom });
+          toast('Room closed.'); loadAdmTab();
+        });
       } else if (admTab === 'scores') {
         const d = await rpc('admin_scores', { p_pw: admPw });
         pane.innerHTML = (d.scores || []).map(s => `
@@ -1862,11 +1909,16 @@ textarea.field{height:auto;padding:10px 12px}
             <div style="display:flex;gap:6px">
               <button class="btn-sm ok" data-rev="${s.id}:ok">Approve</button>
               <button class="btn-sm bad" data-rev="${s.id}:rejected">Reject</button>
+              <button class="btn-sm" data-delscore="${s.id}">Delete</button>
             </div>
           </div>`).join('') || '<div style="color:var(--dim)">No scores today.</div>';
         pane.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => {
           const [id, st] = b.dataset.rev.split(':');
           await rpc('admin_review_score', { p_pw: admPw, p_id: Number(id), p_status: st }); loadAdmTab();
+        });
+        pane.querySelectorAll('[data-delscore]').forEach(b => b.onclick = async () => {
+          await rpc('admin_delete_score', { p_pw: admPw, p_id: Number(b.dataset.delscore) });
+          toast('Score deleted.'); loadAdmTab();
         });
       } else if (admTab === 'sugs') {
         const d = await rpc('admin_suggestions', { p_pw: admPw });
@@ -1880,10 +1932,25 @@ textarea.field{height:auto;padding:10px 12px}
       } else if (admTab === 'prompts') {
         const d = await rpc('admin_prompts', { p_pw: admPw, p_action: 'list' });
         pane.innerHTML = (d.prompts || []).map(p => `
-          <div class="row-item"><div style="flex:1"><b>${p.prompt}</b><div style="font-size:11px;color:var(--dim)">${p.category} · ${p.active ? 'Active' : 'Paused'}</div></div><button class="btn-sm" data-tog="${p.id}">${p.active ? 'Pause' : 'Enable'}</button></div>`
-        ).join('');
+          <div class="bd-item" id="admPr_${p.id}">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="flex:1"><b>${p.prompt}</b><div style="font-size:11px;color:var(--dim)">${p.category} · ${p.active ? 'Active' : 'Paused'}</div></div>
+              <button class="btn-sm pri" data-insp="${p.id}">Answers</button>
+              <button class="btn-sm" data-tog="${p.id}">${p.active ? 'Pause' : 'Enable'}</button>
+            </div>
+            <div id="admPrAns_${p.id}" style="display:none;flex-direction:column;gap:6px"></div>
+          </div>`).join('');
         pane.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
           await rpc('admin_prompts', { p_pw: admPw, p_action: 'toggle', p_payload: { id: Number(b.dataset.tog) } }); loadAdmTab();
+        });
+        pane.querySelectorAll('[data-insp]').forEach(b => b.onclick = async () => {
+          const id = Number(b.dataset.insp);
+          const box = $(`admPrAns_${id}`);
+          if (box.style.display === 'flex') { box.style.display = 'none'; return; }
+          box.style.display = 'flex';
+          box.innerHTML = '<div style="font-size:11px;color:var(--dim)">Loading answers...</div>';
+          const res = await rpc('admin_prompt_answers', { p_pw: admPw, p_id: id });
+          box.innerHTML = res.prompt ? fmtTiers(res.prompt.tiers) : 'Not found';
         });
       } else if (admTab === 'fx') {
         pane.innerHTML = `<input id="fxMsg" class="field" placeholder="Broadcast message"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm pri" data-fx="confetti">Confetti</button><button class="btn-sm pri" data-fx="meteor">Meteor</button><button class="btn-sm pri" data-fx="shake">Shake</button><button class="btn-sm pri" data-fx="broadcast">Broadcast</button></div>`;
