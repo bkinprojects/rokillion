@@ -23,10 +23,10 @@
   --ink:#f1f5f9;
   --dim:#7c8db0;
   --t0:#94a3b8;
-  --t1:#f97316;
-  --t2:#38bdf8;
-  --t3:#f5b82e;
-  --t4:#e879f9;
+  --t1:#38bdf8;
+  --t2:#ef4444;
+  --t3:#a855f7;
+  --t4:#f59e0b;
   --f-px:'Silkscreen',monospace;
   --f-mo:'JetBrains Mono',monospace;
   --hz:42vh;
@@ -197,12 +197,24 @@ body.fx-shake{animation:sShake .18s infinite}
 }
 .err-banner.show{display:flex}
 
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .party-btn{
-  position:relative;width:min(300px,100%);height:48px;
+  position:relative;width:100%;height:48px;
   background:#0d1426;border:2px solid var(--cyan);
-  display:flex;align-items:center;gap:10px;padding:0 16px;
-  font:700 15px var(--f-px);letter-spacing:.08em;color:#fff;
+  display:flex;align-items:center;gap:8px;padding:0 12px;
+  font:700 13px var(--f-px);letter-spacing:.06em;color:#fff;
 }
+.theme-card{
+  background:var(--panel);border:2px solid var(--border);padding:12px 14px;
+  text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;
+}
+.theme-card:hover{border-color:var(--cyan)}
+.theme-card.sel{border-color:var(--t4);background:#241b0d}
+.theme-badge{
+  display:inline-block;margin-top:6px;padding:3px 8px;background:#241b0d;
+  border:1px solid var(--t4);color:var(--t4);font:700 11px var(--f-mo);letter-spacing:.06em;
+}
+@media(max-width:520px){.mode-row{grid-template-columns:1fr}}
 .party-btn:hover{background:#15213d}
 .party-tag{
   position:absolute;top:-10px;left:10px;background:var(--cyan);color:#060812;
@@ -560,11 +572,18 @@ textarea.field{height:auto;padding:10px 12px}
           </ol>
         </div>
 
-        <button class="party-btn" id="btnHotRocket">
-          <span class="party-tag">MULTIPLAYER</span>
-          <span>HOT ROCKET</span>
-          <span class="party-sub">2–6 PILOTS</span>
-        </button>
+        <div class="mode-row">
+          <button class="party-btn" id="btnHotRocket">
+            <span class="party-tag">MULTIPLAYER</span>
+            <span>HOT ROCKET</span>
+            <span class="party-sub">2–6</span>
+          </button>
+          <button class="party-btn" id="btnThemeDraft" style="border-color:var(--t4)">
+            <span class="party-tag" style="background:var(--t4)">DAILY DRAFT</span>
+            <span>THEME RUN</span>
+            <span class="party-sub">2 OF 5</span>
+          </button>
+        </div>
 
         <button class="begin-btn" id="btnDaily">▲ BEGIN LAUNCH ▲</button>
 
@@ -593,6 +612,7 @@ textarea.field{height:auto;padding:10px 12px}
 
     <div class="prompt-card" id="promptCard">
       <small id="playCat">PROMPT 1 OF 7</small>
+      <div id="playThemeBadge" class="theme-badge" hidden></div>
       <h2 id="playQ">Loading...</h2>
       <p>▲ rarer answers fly higher ▲</p>
     </div>
@@ -805,6 +825,19 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </div>
 
+<!-- THEME DRAFT MODAL -->
+<div class="modal-bg" id="modTheme">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>THEME DRAFT · PICK 2 OF 5</h2>
+      <button class="close-x" data-close="modTheme">×</button>
+    </div>
+    <div id="themeMeta" style="font-size:12px;color:var(--dim)">Pick any 2 broad categories from today's 5. Both prompts and answers must match your chosen group.</div>
+    <div id="themeList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button class="begin-btn" id="btnStartThemeRun" style="height:48px;border-color:var(--t4)" disabled>SELECT 2 CATEGORIES (0/2)</button>
+  </div>
+</div>
+
 <!-- ADMIN MODAL -->
 <div class="modal-bg" id="modAdmin">
   <div class="modal" style="max-width:640px">
@@ -890,10 +923,10 @@ textarea.field{height:auto;padding:10px 12px}
   /* TIERS */
   const TIERS = [
     { name: 'TROPOSPHERE', pts: 10, alt: 100, color: '#94a3b8', line: 'Common launch. Most pilots stop here.' },
-    { name: 'STRATOSPHERE', pts: 30, alt: 300, color: '#f97316', line: 'Clearing the lower atmosphere.' },
-    { name: 'MESOSPHERE', pts: 60, alt: 600, color: '#38bdf8', line: 'Solid burn. Well above the crowd.' },
-    { name: 'THERMOSPHERE', pts: 85, alt: 850, color: '#f5b82e', line: 'Rare orbital find. Few reach this high.' },
-    { name: 'ONE IN A ROKILLION', pts: 100, alt: 1000, color: '#e879f9', line: 'Deep space legend. Almost nobody hits this.' }
+    { name: 'STRATOSPHERE', pts: 30, alt: 300, color: '#38bdf8', line: 'Clearing the lower atmosphere.' },
+    { name: 'MESOSPHERE', pts: 60, alt: 600, color: '#ef4444', line: 'Solid burn. Well above the crowd.' },
+    { name: 'THERMOSPHERE', pts: 85, alt: 850, color: '#a855f7', line: 'Rare orbital find. Few reach this high.' },
+    { name: 'ONE IN A ROKILLION', pts: 100, alt: 1000, color: '#f59e0b', line: 'Deep space legend. Almost nobody hits this.' }
   ];
 
   /* SYNTH AUDIO */
@@ -1306,6 +1339,12 @@ textarea.field{height:auto;padding:10px 12px}
           mode: 'archive', day: data.day, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
           results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null, waiting: false
         });
+      } else if (mode === 'theme') {
+        data = await rpc('start_theme_draft', { p_day: day, p_themes: chosenThemes });
+        Object.assign(GAME, {
+          mode: 'theme', day: data.day, prompts: data.prompts || [], idx: 0, score: 0, alt: 0,
+          results: [], runlog: [], promptStart: Date.now(), busy: false, fuzzyWord: null, waiting: false
+        });
       } else {
         data = await rpc('get_endless_prompts', { p_count: 7 });
         Object.assign(GAME, {
@@ -1341,6 +1380,13 @@ textarea.field{height:auto;padding:10px 12px}
     $('hudAlt').textContent = `${GAME.alt.toLocaleString()}m`;
     $('playCat').textContent = `PROMPT ${GAME.idx + 1} OF ${GAME.prompts.length}${pr.x ? ' · ' + pr.x : ''}`;
     $('playQ').textContent = pr.p;
+    const tb = $('playThemeBadge');
+    if (pr.themeName) {
+      tb.textContent = `GROUP CONSTRAINT: ${pr.themeName.toUpperCase()}`;
+      tb.hidden = false;
+    } else {
+      tb.hidden = true;
+    }
     $('promptCard').style.display = 'block';
     $('playDock').classList.remove('off');
     $('dockStatus').style.display = 'flex';
@@ -1367,7 +1413,7 @@ textarea.field{height:auto;padding:10px 12px}
       lastSec = ceil;
       if (rem <= 0) {
         clearInterval(GAME.timerId);
-        recordPromptResult(null, -1, 0, 0, true);
+        handleTimeoutAutoCorrect();
       }
     };
     tick();
@@ -1382,7 +1428,7 @@ textarea.field{height:auto;padding:10px 12px}
 
     GAME.score += pts;
     GAME.alt += alt;
-    GAME.results.push({ idx: pr.idx, pid: pr.pid, day: pr.day || GAME.day, p: pr.p, name, tier, pts, alt });
+    GAME.results.push({ idx: pr.idx, pid: pr.pid, day: pr.day || GAME.day, theme: pr.theme || null, p: pr.p, name, tier, pts, alt });
     GAME.runlog.push(TM.snapshot(name || '', pts));
     GAME.idx++;
     GAME.promptStart = Date.now();
@@ -1486,10 +1532,40 @@ textarea.field{height:auto;padding:10px 12px}
     }
   });
 
+  async function handleTimeoutAutoCorrect() {
+    if (GAME.busy || GAME.waiting) return;
+    const pr = GAME.prompts[GAME.idx];
+    if (!pr) return;
+    const typed = (GAME.fuzzyWord || $('ansInput').value || '').trim();
+    if (!typed) {
+      return recordPromptResult(null, -1, 0, 0, true);
+    }
+    GAME.busy = true;
+    $('fuzzyBar').classList.remove('show');
+    GAME.fuzzyWord = null;
+    try {
+      const res = await rpc('check_answer', {
+        p_mode: GAME.mode,
+        p_day: pr.day || GAME.day,
+        p_prompt_id: pr.pid,
+        p_idx: pr.idx,
+        p_raw: typed,
+        p_theme: pr.theme || null,
+        p_force_nearest: true
+      });
+      if (res && res.status === 'hit') {
+        if (res.auto_corrected) toast(`Time's up! Auto-corrected to "${res.name}"`);
+        GAME.busy = false;
+        return recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt, false);
+      }
+    } catch {}
+    GAME.busy = false;
+    return recordPromptResult(null, -1, 0, 0, true);
+  }
+
   async function submitAnswer(overrideRaw = null) {
     if (GAME.busy || GAME.waiting) return;
 
-    // Confirm pending autocorrect on second Enter
     if (overrideRaw === null && GAME.fuzzyWord && $('fuzzyBar').classList.contains('show')) {
       const w = GAME.fuzzyWord;
       GAME.fuzzyWord = null;
@@ -1506,13 +1582,28 @@ textarea.field{height:auto;padding:10px 12px}
 
     try {
       const res = await rpc('check_answer', {
-        p_mode: GAME.mode, p_day: pr.day || GAME.day, p_prompt_id: pr.pid, p_idx: pr.idx, p_raw: raw
+        p_mode: GAME.mode,
+        p_day: pr.day || GAME.day,
+        p_prompt_id: pr.pid,
+        p_idx: pr.idx,
+        p_raw: raw,
+        p_theme: pr.theme || null,
+        p_force_nearest: false
       });
       if (res.status === 'hit') {
         GAME.fuzzyWord = null;
         $('fuzzyBar').classList.remove('show');
         GAME.busy = false;
         return recordPromptResult(res.name, res.tier, res.pts, res.depth || TIERS[res.tier].alt, false);
+      } else if (res.status === 'theme_miss') {
+        sfx.miss();
+        GAME.fuzzyWord = null;
+        $('fuzzyBar').classList.remove('show');
+        $('playMsg').textContent = `"${res.name}" doesn't fit ${pr.themeName || 'the chosen group'}!`;
+        $('ansInput').classList.remove('shake');
+        void $('ansInput').offsetWidth;
+        $('ansInput').classList.add('shake');
+        $('ansInput').select();
       } else if (res.status === 'fuzzy' && res.suggestion) {
         sfx.fuzzy();
         GAME.fuzzyWord = res.suggestion;
@@ -1566,7 +1657,7 @@ textarea.field{height:auto;padding:10px 12px}
     GAME.waiting = false;
     GAME.busy = false;
     showScreen('scrResult');
-    $('resModeTag').textContent = GAME.mode === 'daily' ? `DAILY LAUNCH · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : 'ENDLESS FLIGHT';
+    $('resModeTag').textContent = GAME.mode === 'daily' ? `DAILY LAUNCH · ${GAME.day}` : GAME.mode === 'archive' ? `ARCHIVE · ${GAME.day}` : GAME.mode === 'theme' ? 'THEME DRAFT COMPLETE' : 'ENDLESS FLIGHT';
     $('resScore').textContent = `${GAME.score} PTS`;
     $('resAlt').textContent = `MAX ALTITUDE: ${GAME.alt.toLocaleString()}M`;
     $('postScoreBox').style.display = GAME.mode === 'daily' ? 'flex' : 'none';
@@ -1579,7 +1670,7 @@ textarea.field{height:auto;padding:10px 12px}
 
     $('resBreakdown').innerHTML = '<div style="font-size:12px;color:var(--dim)">Loading rarity breakdown...</div>';
     try {
-      const items = GAME.results.map(r => ({ idx: r.idx, pid: r.pid }));
+      const items = GAME.results.map(r => ({ idx: r.idx, pid: r.pid, theme: r.theme || '' }));
       const bd = await rpc('get_round_breakdown', { p_mode: GAME.mode, p_day: GAME.day, p_items: items });
       $('resBreakdown').innerHTML = GAME.results.map((r, i) => {
         const info = (bd && bd[i]) || {};
@@ -1875,13 +1966,13 @@ textarea.field{height:auto;padding:10px 12px}
     }).join('');
   }
 
-  async function fetchAdminPeek(mode, day, pid, idx, boxEl, isSolo) {
+  async function fetchAdminPeek(mode, day, pid, idx, boxEl, isSolo, theme = null) {
     boxEl.innerHTML = '<div style="font-size:11px;color:var(--dim)">Loading answers...</div>';
     if (isSolo) boxEl.classList.add('show');
     else boxEl.style.display = 'flex';
     try {
       const res = await rpc('admin_peek', {
-        p_pw: admPw, p_mode: mode, p_day: day || null, p_prompt_id: pid || null, p_idx: idx ?? null
+        p_pw: admPw, p_mode: mode, p_day: day || null, p_prompt_id: pid || null, p_idx: idx ?? null, p_theme: theme
       });
       boxEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
@@ -1907,7 +1998,7 @@ textarea.field{height:auto;padding:10px 12px}
     if (box.classList.contains('show')) { box.classList.remove('show'); return; }
     const pr = GAME.prompts[GAME.idx];
     if (!pr) return;
-    fetchAdminPeek(GAME.mode, pr.day || GAME.day, pr.pid, pr.idx, box, true);
+    fetchAdminPeek(GAME.mode, pr.day || GAME.day, pr.pid, pr.idx, box, true, pr.theme || null);
   };
   $('btnPartyPeek').onclick = () => {
     const box = $('partyPeekBox');
@@ -2036,7 +2127,17 @@ textarea.field{height:auto;padding:10px 12px}
           box.style.display = 'flex';
           box.innerHTML = '<div style="font-size:11px;color:var(--dim)">Loading answers...</div>';
           const res = await rpc('admin_prompt_answers', { p_pw: admPw, p_id: id });
-          box.innerHTML = res.prompt ? fmtTiers(res.prompt.tiers) : 'Not found';
+          if (res.prompt && res.prompt.answer_tiers) {
+            box.innerHTML = res.prompt.answer_tiers.map((arr, ti) => {
+              const col = (TIERS[ti] && TIERS[ti].color) || '#94a3b8';
+              return `<details style="border:1px solid var(--border);padding:6px 8px;background:var(--bg)">
+                <summary style="cursor:pointer;font-size:11px;font-weight:800;color:${col}">T${ti} (${TIERS[ti].pts} pts) · ${arr.length} answers</summary>
+                <div style="margin-top:6px;font-size:11px;color:#cbd5e1;line-height:1.5;user-select:text">${arr.map(x => `<span style="color:var(--dim)">#${x.id}</span> ${x.name}`).join(', ')}</div>
+              </details>`;
+            }).join('');
+          } else {
+            box.innerHTML = 'Not found';
+          }
         });
       } else if (admTab === 'search') {
         const prList = await rpc('admin_prompts', { p_pw: admPw, p_action: 'list' });
@@ -2063,8 +2164,8 @@ textarea.field{height:auto;padding:10px 12px}
               const t = TIERS[r.tier] || TIERS[0];
               return `<div class="row-item" style="justify-content:space-between">
                 <div style="min-width:0;flex:1">
-                  <div style="font-weight:800;color:#fff">${r.name}</div>
-                  <div style="font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.prompt}</div>
+                  <div style="font-weight:800;color:#fff"><span style="color:var(--dim);font-size:11px">#A${r.answer_id || '?'}</span> ${r.name}</div>
+                  <div style="font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">#P${r.prompt_id || '?'} · ${r.prompt}</div>
                 </div>
                 <span class="bd-chip" style="border-color:${t.color};color:${t.color};white-space:nowrap">T${r.tier} · +${r.pts}</span>
               </div>`;
@@ -2109,6 +2210,60 @@ textarea.field{height:auto;padding:10px 12px}
     } catch {}
   }
   setInterval(heartbeat, 15000);
+
+  /* THEME DRAFT */
+  let chosenThemes = [], dailyThemeDay = null;
+  async function openThemeDraft() {
+    openMod('modTheme');
+    chosenThemes = [];
+    updateThemeStartBtn();
+    $('themeList').innerHTML = '<div style="color:var(--dim)">Loading today\'s 5 categories...</div>';
+    try {
+      const d = await rpc('get_theme_draft_options', { p_day: null });
+      dailyThemeDay = d.day;
+      $('themeMeta').textContent = `Flight Date: ${d.day} · Pick 2 of 5 broad categories for your 7-prompt run.`;
+      const list = d.themes || [];
+      $('themeList').innerHTML = list.map(t => `
+        <div class="theme-card" data-tcode="${t.code}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:14px;color:#fff">${t.name}</strong>
+            <span style="font:700 10px var(--f-px);color:var(--t4)">${t.kind.toUpperCase()}</span>
+          </div>
+          <div style="font-size:11px;color:var(--dim)">${t.desc}</div>
+        </div>`).join('');
+      $('themeList').querySelectorAll('[data-tcode]').forEach(card => card.onclick = () => {
+        const code = card.dataset.tcode;
+        if (chosenThemes.includes(code)) {
+          chosenThemes = chosenThemes.filter(c => c !== code);
+          card.classList.remove('sel');
+        } else {
+          if (chosenThemes.length >= 2) {
+            const removed = chosenThemes.shift();
+            const oldCard = $('themeList').querySelector(`[data-tcode="${removed}"]`);
+            if (oldCard) oldCard.classList.remove('sel');
+          }
+          chosenThemes.push(code);
+          card.classList.add('sel');
+        }
+        updateThemeStartBtn();
+      });
+    } catch (e) {
+      $('themeList').innerHTML = `<div style="color:var(--bad)">${e.message}</div>`;
+    }
+  }
+  function updateThemeStartBtn() {
+    const b = $('btnStartThemeRun');
+    b.disabled = chosenThemes.length !== 2;
+    b.textContent = chosenThemes.length === 2
+      ? 'LAUNCH THEME FLIGHT ▲'
+      : `SELECT 2 CATEGORIES (${chosenThemes.length}/2)`;
+  }
+  $('btnThemeDraft').onclick = openThemeDraft;
+  $('btnStartThemeRun').onclick = () => {
+    if (chosenThemes.length !== 2) return;
+    closeMod('modTheme');
+    startSolo('theme', dailyThemeDay);
+  };
 
   /* WIRE & INIT */
   $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); GAME.waiting = false; GAME.busy = false; showScreen('scrHome'); };
