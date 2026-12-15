@@ -58,7 +58,6 @@ button{cursor:pointer;border:0;background:none}
 /* ALTITUDE RULER */
 #ruler{position:absolute;right:0;top:0;bottom:0;width:54px;pointer-events:none;transition:opacity .25s}
 body.on-home #ruler{opacity:0}
-body:not(.on-home) #btnSearchDb{display:none}
 .pw-mask{-webkit-text-security:disc}
 .peek-box{
   position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:22;
@@ -527,9 +526,6 @@ textarea.field{height:auto;padding:10px 12px}
   <button class="sq-btn" id="btnSuggest" title="Suggest a Prompt" aria-label="Suggest">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
   </button>
-  <button class="sq-btn" id="btnSearchDb" title="Search Answer Database" aria-label="Search Database">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
-  </button>
   <button class="sq-btn" id="btnHomeAvatar" title="Customize Pilot" aria-label="Customize Pilot">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
   </button>
@@ -578,7 +574,6 @@ textarea.field{height:auto;padding:10px 12px}
             <button class="foot-btn" id="btnLB">LEADERBOARD</button>
             <button class="foot-btn" id="btnArchive">ARCHIVE</button>
             <button class="foot-btn" id="btnEndless">ENDLESS ∞</button>
-            <button class="foot-btn" id="btnSearchFoot">SEARCH DB</button>
           </div>
         </div>
       </div>
@@ -810,25 +805,6 @@ textarea.field{height:auto;padding:10px 12px}
   </div>
 </div>
 
-<!-- DB SEARCH MODAL -->
-<div class="modal-bg" id="modSearch">
-  <div class="modal" style="max-width:600px">
-    <div class="modal-head">
-      <h2>DATABASE SEARCH</h2>
-      <button class="close-x" data-close="modSearch">×</button>
-    </div>
-    <select id="searchPromptSel" class="field">
-      <option value="">All Prompts</option>
-    </select>
-    <div style="display:flex;gap:8px">
-      <input id="searchDbInput" class="field" placeholder="Search any answer (e.g. ebf5, san magnolia, asato)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
-      <button class="btn-sm pri" id="btnRunSearch">Search</button>
-    </div>
-    <div id="searchMeta" style="font-size:11px;color:var(--dim)">Type at least 2 characters to search the answer pool.</div>
-    <div id="searchList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto"></div>
-  </div>
-</div>
-
 <!-- ADMIN MODAL -->
 <div class="modal-bg" id="modAdmin">
   <div class="modal" style="max-width:640px">
@@ -841,12 +817,15 @@ textarea.field{height:auto;padding:10px 12px}
       <button class="btn-sm pri" id="btnAdmLogin">Unlock</button>
     </div>
     <div id="admBody" style="display:none;flex-direction:column;gap:12px">
-      <div class="row-item" style="justify-content:space-between">
-        <div>
-          <div style="font-weight:800;font-size:12px">ADMIN MODE (IN-GAME PEEK)</div>
-          <div style="font-size:11px;color:var(--dim)">Shows an Admin Peek button during rounds for sample answers per tier</div>
+      <div class="row-item" style="justify-content:space-between;flex-wrap:wrap">
+        <div style="flex:1;min-width:180px">
+          <div style="font-weight:800;font-size:12px">ADMIN CONTROLS</div>
+          <div style="font-size:11px;color:var(--dim)">In-game answer peek &amp; personal daily attempt reset</div>
         </div>
-        <button class="btn-sm" id="btnAdminModeToggle">OFF</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn-sm" id="btnAdminModeToggle">PEEK: OFF</button>
+          <button class="btn-sm pink" id="btnAdminResetDaily">RESET MY DAILY</button>
+        </div>
       </div>
       <div class="av-tabs" id="admTabs">
         <button class="av-tab active" data-atab="daily">Today's Answers</button>
@@ -856,6 +835,7 @@ textarea.field{height:auto;padding:10px 12px}
         <button class="av-tab" data-atab="sugs">Suggestions</button>
         <button class="av-tab" data-atab="prompts">Prompts</button>
         <button class="av-tab" data-atab="time">Time Machine</button>
+        <button class="av-tab" data-atab="search">DB Search</button>
         <button class="av-tab" data-atab="fx">Live FX</button>
       </div>
       <div id="admPane" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto"></div>
@@ -1863,7 +1843,7 @@ textarea.field{height:auto;padding:10px 12px}
     const on = Boolean(adminMode && admPw);
     const btn = $('btnAdminModeToggle');
     if (btn) {
-      btn.textContent = on ? 'ON' : 'OFF';
+      btn.textContent = on ? 'PEEK: ON' : 'PEEK: OFF';
       btn.classList.toggle('ok', on);
     }
     $('btnAdminPeek').hidden = !on;
@@ -1877,6 +1857,15 @@ textarea.field{height:auto;padding:10px 12px}
     adminMode = !adminMode;
     syncAdminMode();
     toast(adminMode ? 'Admin Mode enabled.' : 'Admin Mode disabled.');
+  };
+  $('btnAdminResetDaily').onclick = async () => {
+    Object.keys(localStorage).filter(k => k.startsWith('rk_daily_')).forEach(k => localStorage.removeItem(k));
+    try {
+      await rpc('admin_reset_my_daily', { p_pw: admPw, p_visitor: VISITOR, p_day: null });
+      toast('Your daily attempt & score were reset.');
+    } catch (e) {
+      toast('Local daily reset (DB: ' + e.message + ')');
+    }
   };
 
   function renderPeekRows(samples) {
@@ -2049,6 +2038,43 @@ textarea.field{height:auto;padding:10px 12px}
           const res = await rpc('admin_prompt_answers', { p_pw: admPw, p_id: id });
           box.innerHTML = res.prompt ? fmtTiers(res.prompt.tiers) : 'Not found';
         });
+      } else if (admTab === 'search') {
+        const prList = await rpc('admin_prompts', { p_pw: admPw, p_action: 'list' });
+        const opts = (prList.prompts || []).map(p => `<option value="${p.id}">[${p.category}] ${p.prompt}</option>`).join('');
+        pane.innerHTML = `
+          <select id="admSearchSel" class="field"><option value="">All Prompts (${(prList.prompts || []).length})</option>${opts}</select>
+          <div style="display:flex;gap:8px">
+            <input id="admSearchIn" class="field" placeholder="Search answers..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+            <button class="btn-sm pri" id="btnAdmSearchGo">Search</button>
+          </div>
+          <div id="admSearchMeta" style="font-size:11px;color:var(--dim)">Admin-only search (hidden from players).</div>
+          <div id="admSearchRes" style="display:flex;flex-direction:column;gap:6px"></div>`;
+        let st = null;
+        const doSearch = async () => {
+          const q = $('admSearchIn').value.trim();
+          if (q.length < 2) { $('admSearchRes').innerHTML = ''; return; }
+          const pid = $('admSearchSel').value ? Number($('admSearchSel').value) : null;
+          $('admSearchMeta').textContent = 'Searching...';
+          try {
+            const res = await rpc('admin_search_answers', { p_pw: admPw, p_query: q, p_prompt_id: pid, p_limit: 80 });
+            const rows = (res && res.rows) || [];
+            $('admSearchMeta').textContent = rows.length ? `Found ${rows.length}${rows.length >= 80 ? '+' : ''} match(es)` : `No matches for "${q}"`;
+            $('admSearchRes').innerHTML = rows.map(r => {
+              const t = TIERS[r.tier] || TIERS[0];
+              return `<div class="row-item" style="justify-content:space-between">
+                <div style="min-width:0;flex:1">
+                  <div style="font-weight:800;color:#fff">${r.name}</div>
+                  <div style="font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.prompt}</div>
+                </div>
+                <span class="bd-chip" style="border-color:${t.color};color:${t.color};white-space:nowrap">T${r.tier} · +${r.pts}</span>
+              </div>`;
+            }).join('');
+          } catch (e) { $('admSearchMeta').textContent = 'Error: ' + e.message; }
+        };
+        $('btnAdmSearchGo').onclick = doSearch;
+        $('admSearchSel').onchange = doSearch;
+        $('admSearchIn').oninput = () => { clearTimeout(st); st = setTimeout(doSearch, 240); };
+        $('admSearchIn').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } };
       } else if (admTab === 'fx') {
         pane.innerHTML = `<input id="fxMsg" class="field" placeholder="Broadcast message" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm pri" data-fx="confetti">Confetti</button><button class="btn-sm pri" data-fx="meteor">Meteor</button><button class="btn-sm pri" data-fx="shake">Shake</button><button class="btn-sm pri" data-fx="broadcast">Broadcast</button></div>`;
         pane.querySelectorAll('[data-fx]').forEach(b => b.onclick = async () => {
@@ -2083,53 +2109,6 @@ textarea.field{height:auto;padding:10px 12px}
     } catch {}
   }
   setInterval(heartbeat, 15000);
-
-  /* DB SEARCH */
-  let searchLoaded = false, searchTimer = null;
-  async function openDbSearch() {
-    openMod('modSearch');
-    $('searchDbInput').focus();
-    if (!searchLoaded) {
-      try {
-        const list = await rpc('list_prompts_public');
-        const sel = $('searchPromptSel');
-        sel.innerHTML = `<option value="">All Prompts (${(list || []).length})</option>` +
-          (list || []).map(p => `<option value="${p.id}">[${p.category}] ${p.prompt}</option>`).join('');
-        searchLoaded = true;
-      } catch (e) { $('searchMeta').textContent = 'Run schema_v2.sql to enable DB Search: ' + e.message; }
-    }
-  }
-  async function runDbSearch() {
-    const q = $('searchDbInput').value.trim();
-    if (q.length < 2) {
-      $('searchMeta').textContent = 'Type at least 2 characters to search the answer pool.';
-      $('searchList').innerHTML = '';
-      return;
-    }
-    const pid = $('searchPromptSel').value ? Number($('searchPromptSel').value) : null;
-    $('searchMeta').textContent = 'Searching...';
-    try {
-      const res = await rpc('search_answers', { p_query: q, p_prompt_id: pid, p_limit: 80 });
-      const rows = (res && res.rows) || [];
-      $('searchMeta').textContent = rows.length ? `Found ${rows.length}${rows.length >= 80 ? '+' : ''} match(es)` : `No matches for "${q}"`;
-      $('searchList').innerHTML = rows.map(r => {
-        const t = TIERS[r.tier] || TIERS[0];
-        return `<div class="row-item" style="justify-content:space-between">
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:800;color:#fff">${r.name}</div>
-            <div style="font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.prompt}</div>
-          </div>
-          <span class="bd-chip" style="border-color:${t.color};color:${t.color};white-space:nowrap">T${r.tier} · +${r.pts}</span>
-        </div>`;
-      }).join('');
-    } catch (e) { $('searchMeta').textContent = 'Error: ' + e.message; }
-  }
-  $('btnSearchDb').onclick = openDbSearch;
-  $('btnSearchFoot').onclick = openDbSearch;
-  $('btnRunSearch').onclick = runDbSearch;
-  $('searchPromptSel').onchange = runDbSearch;
-  $('searchDbInput').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(runDbSearch, 240); };
-  $('searchDbInput').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); runDbSearch(); } };
 
   /* WIRE & INIT */
   $('btnHomeLogo').onclick = () => { clearInterval(GAME.timerId); GAME.waiting = false; GAME.busy = false; showScreen('scrHome'); };
