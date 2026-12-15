@@ -59,6 +59,17 @@ button{cursor:pointer;border:0;background:none}
 #ruler{position:absolute;right:0;top:0;bottom:0;width:54px;pointer-events:none;transition:opacity .25s}
 body.on-home #ruler{opacity:0}
 body:not(.on-home) #btnSearchDb{display:none}
+.pw-mask{-webkit-text-security:disc}
+.peek-box{
+  position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:22;
+  width:min(600px,calc(100% - 32px));max-height:42vh;overflow-y:auto;
+  background:var(--surface);border:2px solid var(--t4);padding:10px 12px;
+  display:none;flex-direction:column;gap:6px;pointer-events:auto;
+}
+.peek-box.show{display:flex}
+.peek-row{display:flex;align-items:baseline;gap:8px;font-size:11px;line-height:1.45}
+.peek-tag{font:700 10px var(--f-px);min-width:44px;flex:none}
+
 .rtick{position:absolute;right:0;width:8px;height:1px;background:#ffffff2e}
 .rtick.big{width:16px;background:#ffffff66}
 .rtick span{position:absolute;right:20px;top:-7px;font:600 10px var(--f-mo);color:#ffffff66;white-space:nowrap}
@@ -615,14 +626,19 @@ textarea.field{height:auto;padding:10px 12px}
       </div>
     </div>
 
+    <div class="peek-box" id="adminPeekBox"></div>
+
     <div class="dock-status" id="dockStatus">
       <div class="msg-line" id="playMsg"></div>
-      <button class="skip-btn" id="btnSkip">SKIP PROMPT →</button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn-sm" id="btnAdminPeek" hidden style="border-color:var(--t4);color:var(--t4);padding:4px 9px">ADMIN PEEK</button>
+        <button class="skip-btn" id="btnSkip">SKIP PROMPT →</button>
+      </div>
     </div>
 
     <div class="dock" id="playDock">
       <div class="timer-box" id="hudTimer">25</div>
-      <input id="ansInput" class="ans-input" type="text" placeholder="type one answer..." autocomplete="off" spellcheck="false">
+      <input id="ansInput" class="ans-input" type="text" placeholder="type one answer..." autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
       <button class="launch-btn" id="btnSubmitAns">LAUNCH</button>
     </div>
   </section>
@@ -643,7 +659,7 @@ textarea.field{height:auto;padding:10px 12px}
     <div class="card-box" id="postScoreBox" style="display:none">
       <div style="font-size:13px;font-weight:700">Post to Today's Leaderboard (No account required)</div>
       <div style="display:flex;gap:8px">
-        <input id="nickDaily" class="field" maxlength="16" placeholder="Pilot nickname (3–16 chars)">
+        <input id="nickDaily" class="field" maxlength="16" placeholder="Pilot nickname (3–16 chars)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
         <button class="btn-sm pri" id="btnPostScore" style="white-space:nowrap">Post Score</button>
       </div>
       <div id="postStatus" style="font-size:12px;color:var(--cyan);font-weight:700"></div>
@@ -669,14 +685,14 @@ textarea.field{height:auto;padding:10px 12px}
       <div class="pilot-strip">
         <div class="pilot-ava" id="partyEntryAvatar"></div>
         <div style="flex:1">
-          <input id="nickParty" class="field" maxlength="16" placeholder="Pilot Nickname (3–16 chars)">
+          <input id="nickParty" class="field" maxlength="16" placeholder="Pilot Nickname (3–16 chars)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
         </div>
         <button class="btn-sm pri" id="btnPartyEntryCustomize">Edit Pilot</button>
       </div>
       <button class="begin-btn" id="btnPartyQuick" style="height:48px">QUICK PLAY (PUBLIC)</button>
       <button class="btn-sm" id="btnPartyCreate" style="height:42px">CREATE PRIVATE ROOM</button>
       <div style="display:flex;gap:8px">
-        <input id="joinCodeInput" class="field" maxlength="4" placeholder="4-LETTER CODE" style="text-transform:uppercase;letter-spacing:.18em;font-weight:800;text-align:center">
+        <input id="joinCodeInput" class="field" maxlength="4" placeholder="4-LETTER CODE" style="text-transform:uppercase;letter-spacing:.18em;font-weight:800;text-align:center" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
         <button class="btn-sm ok" id="btnPartyJoin" style="padding:0 20px">Join</button>
       </div>
       <div id="partyEntryErr" style="font-size:12px;color:var(--bad);font-weight:700"></div>
@@ -698,8 +714,12 @@ textarea.field{height:auto;padding:10px 12px}
       <div id="partyEventBanner" style="font-size:13px;font-weight:800;color:var(--gold);min-height:18px;text-align:center"></div>
 
       <div id="partyPromptBox" class="card-box" style="display:none;border-color:var(--cyan)">
-        <div style="font:700 10px var(--f-px);color:var(--cyan);letter-spacing:.1em">PASS THE OVERHEATING ROCKET</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div style="font:700 10px var(--f-px);color:var(--cyan);letter-spacing:.1em">PASS THE OVERHEATING ROCKET</div>
+          <button class="btn-sm" id="btnPartyPeek" hidden style="border-color:var(--t4);color:var(--t4);padding:4px 9px">ADMIN PEEK</button>
+        </div>
         <div id="partyPromptText" style="font-size:18px;font-weight:800"></div>
+        <div id="partyPeekBox" style="display:none;flex-direction:column;gap:4px;border:1px solid var(--t4);background:var(--bg);padding:8px"></div>
         <div class="used-chips" id="partyUsedChips"></div>
       </div>
 
@@ -707,7 +727,7 @@ textarea.field{height:auto;padding:10px 12px}
 
       <div id="partyTurnBox" class="card-box" style="display:none;border-color:var(--pink)">
         <div style="display:flex;gap:8px">
-          <input id="partyAnsInput" class="ans-input" placeholder="YOUR TURN! Type an answer..." autocomplete="off">
+          <input id="partyAnsInput" class="ans-input" placeholder="YOUR TURN! Type an answer..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
           <button class="launch-btn" id="btnPartySubmit">PASS</button>
         </div>
         <div id="partyTurnMsg" style="font-size:12px;color:var(--bad);font-weight:700"></div>
@@ -771,7 +791,7 @@ textarea.field{height:auto;padding:10px 12px}
       <h2>SUGGEST A PROMPT</h2>
       <button class="close-x" data-close="modSuggest">×</button>
     </div>
-    <input id="sugPrompt" class="field" maxlength="160" placeholder="e.g. Name a terrible superpower">
+    <input id="sugPrompt" class="field" maxlength="160" placeholder="e.g. Name a terrible superpower" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
     <textarea id="sugSamples" class="field" rows="3" placeholder="Optional sample answers (common -> rare)..."></textarea>
     <button class="btn-sm pri" id="btnSendSug">Send to Mission Control</button>
   </div>
@@ -784,8 +804,8 @@ textarea.field{height:auto;padding:10px 12px}
       <h2>SUPABASE CONNECTION</h2>
       <button class="close-x" data-close="modCfg">×</button>
     </div>
-    <input id="cfgUrl" class="field" placeholder="https://YOUR-PROJECT.supabase.co">
-    <input id="cfgKey" class="field" placeholder="sb_publishable_...">
+    <input id="cfgUrl" class="field" placeholder="https://YOUR-PROJECT.supabase.co" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
+    <input id="cfgKey" class="field" placeholder="sb_publishable_..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
     <button class="btn-sm pri" id="btnSaveCfg">Save &amp; Connect</button>
   </div>
 </div>
@@ -801,7 +821,7 @@ textarea.field{height:auto;padding:10px 12px}
       <option value="">All Prompts</option>
     </select>
     <div style="display:flex;gap:8px">
-      <input id="searchDbInput" class="field" placeholder="Search any answer (e.g. ebf5, san magnolia, asato)..." autocomplete="off">
+      <input id="searchDbInput" class="field" placeholder="Search any answer (e.g. ebf5, san magnolia, asato)..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true">
       <button class="btn-sm pri" id="btnRunSearch">Search</button>
     </div>
     <div id="searchMeta" style="font-size:11px;color:var(--dim)">Type at least 2 characters to search the answer pool.</div>
@@ -817,10 +837,17 @@ textarea.field{height:auto;padding:10px 12px}
       <button class="close-x" data-close="modAdmin">×</button>
     </div>
     <div id="admAuth" style="display:flex;gap:8px">
-      <input id="admPw" class="field" type="password" placeholder="Admin password">
+      <input id="admPw" class="field pw-mask" type="text" placeholder="Admin passcode" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autocorrect="off" autocapitalize="off" spellcheck="false">
       <button class="btn-sm pri" id="btnAdmLogin">Unlock</button>
     </div>
     <div id="admBody" style="display:none;flex-direction:column;gap:12px">
+      <div class="row-item" style="justify-content:space-between">
+        <div>
+          <div style="font-weight:800;font-size:12px">ADMIN MODE (IN-GAME PEEK)</div>
+          <div style="font-size:11px;color:var(--dim)">Shows an Admin Peek button during rounds for sample answers per tier</div>
+        </div>
+        <button class="btn-sm" id="btnAdminModeToggle">OFF</button>
+      </div>
       <div class="av-tabs" id="admTabs">
         <button class="av-tab active" data-atab="daily">Today's Answers</button>
         <button class="av-tab" data-atab="online">Live Pilots</button>
@@ -1325,6 +1352,7 @@ textarea.field{height:auto;padding:10px 12px}
     GAME.waiting = false;
     $('revealCard').classList.remove('show');
     $('climbHud').classList.remove('show');
+    $('adminPeekBox').classList.remove('show');
     if (GAME.idx >= GAME.prompts.length) return finishSolo(false);
 
     const pr = GAME.prompts[GAME.idx];
@@ -1338,6 +1366,7 @@ textarea.field{height:auto;padding:10px 12px}
     $('dockStatus').style.display = 'flex';
     $('playMsg').textContent = '';
     $('fuzzyBar').classList.remove('show');
+    $('adminPeekBox').classList.remove('show');
     GAME.fuzzyWord = null;
     $('ansInput').value = '';
     $('ansInput').disabled = false;
@@ -1719,6 +1748,7 @@ textarea.field{height:auto;padding:10px 12px}
     $('btnPartyStart').textContent = r.status === 'finished' ? 'LAUNCH REMATCH' : 'LAUNCH HOT ROCKET';
     $('partyPromptBox').style.display = r.status === 'playing' ? 'flex' : 'none';
     if (r.status === 'playing') {
+      if ($('partyPromptText').textContent !== (r.prompt_text || '')) $('partyPeekBox').style.display = 'none';
       $('partyPromptText').textContent = r.prompt_text || '';
       $('partyUsedChips').innerHTML = (r.used_answers || []).slice(-18).map(u => `<span>${u}</span>`).join('');
     }
@@ -1828,7 +1858,74 @@ textarea.field{height:auto;padding:10px 12px}
   };
 
   /* ADMIN PANEL */
-  let admPw = '', admTab = 'daily', admDay = '';
+  let admPw = '', admTab = 'daily', admDay = '', adminMode = false;
+  function syncAdminMode() {
+    const on = Boolean(adminMode && admPw);
+    const btn = $('btnAdminModeToggle');
+    if (btn) {
+      btn.textContent = on ? 'ON' : 'OFF';
+      btn.classList.toggle('ok', on);
+    }
+    $('btnAdminPeek').hidden = !on;
+    $('btnPartyPeek').hidden = !on;
+    if (!on) {
+      $('adminPeekBox').classList.remove('show');
+      $('partyPeekBox').style.display = 'none';
+    }
+  }
+  $('btnAdminModeToggle').onclick = () => {
+    adminMode = !adminMode;
+    syncAdminMode();
+    toast(adminMode ? 'Admin Mode enabled.' : 'Admin Mode disabled.');
+  };
+
+  function renderPeekRows(samples) {
+    return (samples || []).map((arr, ti) => {
+      const t = TIERS[ti] || TIERS[0];
+      return `<div class="peek-row"><span class="peek-tag" style="color:${t.color}">T${ti} (${t.pts})</span><span style="color:#cbd5e1;user-select:text">${(arr || []).join(', ') || '—'}</span></div>`;
+    }).join('');
+  }
+
+  async function fetchAdminPeek(mode, day, pid, idx, boxEl, isSolo) {
+    boxEl.innerHTML = '<div style="font-size:11px;color:var(--dim)">Loading answers...</div>';
+    if (isSolo) boxEl.classList.add('show');
+    else boxEl.style.display = 'flex';
+    try {
+      const res = await rpc('admin_peek', {
+        p_pw: admPw, p_mode: mode, p_day: day || null, p_prompt_id: pid || null, p_idx: idx ?? null
+      });
+      boxEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <span style="font:700 10px var(--f-px);color:var(--t4)">ADMIN PEEK · SAMPLE ANSWERS</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-sm" data-peek-reroll style="padding:2px 7px;font-size:10px">More</button>
+            <button class="btn-sm" data-peek-close style="padding:2px 7px;font-size:10px">Hide</button>
+          </div>
+        </div>
+        ${renderPeekRows(res.samples)}`;
+      boxEl.querySelector('[data-peek-reroll]').onclick = () => fetchAdminPeek(mode, day, pid, idx, boxEl, isSolo);
+      boxEl.querySelector('[data-peek-close]').onclick = () => {
+        if (isSolo) boxEl.classList.remove('show');
+        else boxEl.style.display = 'none';
+      };
+    } catch (e) {
+      boxEl.innerHTML = `<div style="font-size:11px;color:var(--bad)">${e.message}</div>`;
+    }
+  }
+
+  $('btnAdminPeek').onclick = () => {
+    const box = $('adminPeekBox');
+    if (box.classList.contains('show')) { box.classList.remove('show'); return; }
+    const pr = GAME.prompts[GAME.idx];
+    if (!pr) return;
+    fetchAdminPeek(GAME.mode, pr.day || GAME.day, pr.pid, pr.idx, box, true);
+  };
+  $('btnPartyPeek').onclick = () => {
+    const box = $('partyPeekBox');
+    if (box.style.display === 'flex') { box.style.display = 'none'; return; }
+    if (!party.state || !party.state.prompt_id) return;
+    fetchAdminPeek('endless', null, party.state.prompt_id, null, box, false);
+  };
   const fmtTiers = (tiers) => (tiers || []).map((t, ti) => {
     const arr = Array.isArray(t) ? t : String(t || '').split(',').map(x => x.trim()).filter(Boolean);
     const col = (TIERS[ti] && TIERS[ti].color) || '#94a3b8';
@@ -1953,7 +2050,7 @@ textarea.field{height:auto;padding:10px 12px}
           box.innerHTML = res.prompt ? fmtTiers(res.prompt.tiers) : 'Not found';
         });
       } else if (admTab === 'fx') {
-        pane.innerHTML = `<input id="fxMsg" class="field" placeholder="Broadcast message"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm pri" data-fx="confetti">Confetti</button><button class="btn-sm pri" data-fx="meteor">Meteor</button><button class="btn-sm pri" data-fx="shake">Shake</button><button class="btn-sm pri" data-fx="broadcast">Broadcast</button></div>`;
+        pane.innerHTML = `<input id="fxMsg" class="field" placeholder="Broadcast message" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm pri" data-fx="confetti">Confetti</button><button class="btn-sm pri" data-fx="meteor">Meteor</button><button class="btn-sm pri" data-fx="shake">Shake</button><button class="btn-sm pri" data-fx="broadcast">Broadcast</button></div>`;
         pane.querySelectorAll('[data-fx]').forEach(b => b.onclick = async () => {
           await rpc('admin_fx', { p_pw: admPw, p_effect: b.dataset.fx, p_payload: { msg: $('fxMsg').value }, p_duration_sec: 15 }); toast('FX sent.');
         });
